@@ -45,3 +45,24 @@ Le récepteur renvoie un résumé `RESULT run reçus total taille durée_ms`.
   à observer le comportement d'UDP brut.
 - UDP ne garantit ni l'ordre ni la livraison. Le protocole HRP compense avec les numéros
   de séquence, les acquittements `NICE` et les renvois.
+
+## J5 — cohérence des listes (#19)
+
+À faire avec trois téléphones : un hôte et deux clients.
+
+| Scénario | Attendu | Obtenu |
+|---|---|---|
+| Un client quitte puis revient | Il disparaît puis réapparaît avec un nouvel ID | |
+| L'hôte quitte | Les deux clients repassent à l'accueil | |
+| Deux clients portent le même nom | Les deux restent distincts (IDs différents) | |
+| Un client coupe le Wi-Fi | Il disparaît de la liste en moins de 20 s | |
+| Les trois téléphones restent connectés 2 min | Les trois listes restent identiques | |
+
+## J6 — premier transfert réel (#24)
+
+À faire avec trois téléphones : A et B clients, hôte au milieu.
+
+- [ ] Une image envoyée de A vers B s'ouvre correctement chez B.
+- [ ] Un PDF envoyé de A vers B s'ouvre correctement chez B.
+- [ ] Même taille et même SHA-256 des deux côtés.
+- [ ] Vidéo courte de la démo déposée dans le Drive.
