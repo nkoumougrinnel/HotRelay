@@ -1,32 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Thème unique sombre, assorti au logo (bleu nuit + orange). -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Page 1 Exact Colors -->
-    <color name="page_bg">#F7F6F2</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="dark_slate">#0F1A28</color>
-    <color name="rust_orange">#C2410C</color>
-    <color name="primary">#C2410C</color>
+    <!-- Fonds -->
+    <color name="page_bg">#0F172A</color>
+    <color name="background">#0F172A</color>
+    <color name="surface">#1E293B</color>
+    <color name="surface_high">#273449</color>
+    <color name="dark_slate">#0B1220</color>
+    <color name="dark_slate_card">#1E293B</color>
+    <color name="secondary_card">#1E293B</color>
+
+    <!-- Marque -->
+    <color name="primary">#EA580C</color>
+    <color name="primary_dark">#C2410C</color>
+    <color name="primary_light">#7C2D12</color>
+    <color name="rust_orange">#EA580C</color>
     <color name="orange_hotspot">#FF7A2F</color>
 
-    <!-- Icon Badge Backgrounds -->
-    <color name="badge_orange_light">#FFF1E8</color>
-    <color name="badge_wifi_light">#EBF1F5</color>
+    <!-- Pastilles d'icônes -->
+    <color name="badge_orange_light">#3B1D10</color>
+    <color name="badge_wifi_light">#273449</color>
 
-    <!-- Text Colors -->
-    <color name="text_primary">#0F172A</color>
-    <color name="text_secondary">#4B5563</color>
-    <color name="text_muted">#94A3B8</color>
+    <!-- Textes -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
 
-    <!-- Status Colors -->
-    <color name="status_green">#22C55E</color>
-    <color name="status_green_bg">#DCFCE7</color>
-    <color name="status_red">#EF4444</color>
-    <color name="status_red_bg">#FEE2E2</color>
+    <!-- États -->
+    <color name="status_green">#4ADE80</color>
+    <color name="status_green_bg">#14532D</color>
+    <color name="status_red">#F87171</color>
+    <color name="status_red_bg">#7F1D1D</color>
+    <color name="accent_green">#4ADE80</color>
+    <color name="accent_green_dark">#22C55E</color>
+    <color name="accent_green_light">#14532D</color>
 
-    <!-- Borders -->
-    <color name="card_stroke">#E2E8F0</color>
-    <color name="divider">#F1F5F9</color>
+    <!-- Bordures -->
+    <color name="card_stroke">#334155</color>
+    <color name="divider">#1E293B</color>
 </resources>

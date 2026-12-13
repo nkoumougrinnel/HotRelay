@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/page_bg"
     android:orientation="vertical">
 
     <!-- Top Bar -->
@@ -12,14 +11,28 @@
         android:layout_height="?attr/actionBarSize"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="20dp"
+        android:paddingStart="12dp"
         android:paddingEnd="12dp">
 
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:padding="8dp"
+            android:rotation="180"
+            android:src="@drawable/ic_arrow_right"
+            app:tint="@color/text_primary" />
+
         <TextView
+            android:id="@+id/tvTopTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="@string/nav_transfers"
+            android:ellipsize="middle"
+            android:singleLine="true"
             android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -37,25 +50,12 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Aucun transfert -->
-            <TextView
-                android:id="@+id/tvTransfersEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_rounded_card"
-                android:gravity="center"
-                android:padding="24dp"
-                android:text="@string/no_transfers"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
-
             <!-- Détail du transfert sélectionné -->
             <LinearLayout
                 android:id="@+id/detailContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+                android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvDetailTitle"
@@ -465,26 +465,6 @@
             </LinearLayout>
 
             </LinearLayout>
-
-            <!-- Historique -->
-            <TextView
-                android:id="@+id/tvHistoryTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.05"
-                android:text="@string/history"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvTransfers"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
 
         </LinearLayout>
 

@@ -1,52 +1,48 @@
 package com.example.hotrelay.ui.transfers;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.hotrelay.R;
 import com.example.hotrelay.files.FileInfo;
 import com.example.hotrelay.protocol.Hrp;
 import com.example.hotrelay.session.SessionManager;
 import com.example.hotrelay.transfer.Transfer;
-import com.example.hotrelay.ui.adapter.TransferAdapter;
-
-import java.util.List;
 
 /**
- * Onglet Transferts (#23, #27) : le détail d'un transfert (trajet, avancement, compteurs,
- * grille des paquets) et l'historique de tous les envois et réceptions.
- *
- * <p>Par défaut, le détail montre le transfert en cours le plus récent ; un appui sur
- * une ligne de l'historique l'affiche à la place.</p>
+ * Écran 4 : détail d'un transfert (trajet, avancement, compteurs NICE / TAKE / renvois,
+ * débit, grille des paquets en direct). Le Stop-and-Wait du protocole rendu visible.
  */
-public class TransfersFragment extends Fragment implements SessionManager.Listener {
+public class TransferDetailActivity extends AppCompatActivity implements SessionManager.Listener {
+
+    private static final String EXTRA_ID = "transfer_id";
+
+    public static void open(Context context, int transferId) {
+        context.startActivity(new Intent(context, TransferDetailActivity.class).putExtra(EXTRA_ID, transferId));
+    }
 
     private SessionManager session;
-    private TransferAdapter adapter;
+    private int transferId;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    private View detail, btnCancel, node2, line2;
-    private TextView tvEmpty, tvHistoryTitle, tvDetailTitle, tvFile, tvPercent, tvState;
+    private View btnCancel, node2, line2;
+    private TextView tvTop, tvDetailTitle, tvFile, tvPercent, tvState;
     private TextView tvNode1Name, tvNode1Detail, tvNode2Name, tvNode2Detail, tvNode3Name, tvNode3Detail;
     private TextView tvBlocks, tvBlocksLabel, tvAcks, tvAcksLabel, tvRetries, tvRetriesLabel, tvSpeed, tvSpeedLabel;
     private TextView tvGridTitle, tvGrid, tvLegend;
     private ProgressBar pbDetail;
-
-    /** Transfert affiché en détail ; -1 = choisir automatiquement. */
-    private int selectedId = -1;
-    private boolean userSelected;
 
     /** Rafraîchit le débit et le temps restant chaque seconde, même sans nouveau paquet. */
     private final Runnable tick = new Runnable() {
@@ -57,64 +53,64 @@ public class TransfersFragment extends Fragment implements SessionManager.Listen
         }
     };
 
-    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_transfers, container, false);
-        session = SessionManager.get(requireContext());
-
-        tvEmpty = root.findViewById(R.id.tvTransfersEmpty);
-        detail = root.findViewById(R.id.detailContainer);
-        tvDetailTitle = root.findViewById(R.id.tvDetailTitle);
-        tvNode1Name = root.findViewById(R.id.tvNode1Name);
-        tvNode1Detail = root.findViewById(R.id.tvNode1Detail);
-        tvNode2Name = root.findViewById(R.id.tvNode2Name);
-        tvNode2Detail = root.findViewById(R.id.tvNode2Detail);
-        tvNode3Name = root.findViewById(R.id.tvNode3Name);
-        tvNode3Detail = root.findViewById(R.id.tvNode3Detail);
-        node2 = root.findViewById(R.id.node2);
-        line2 = root.findViewById(R.id.tvLine2);
-        tvFile = root.findViewById(R.id.tvDetailFile);
-        tvPercent = root.findViewById(R.id.tvDetailPercent);
-        pbDetail = root.findViewById(R.id.pbDetail);
-        tvState = root.findViewById(R.id.tvDetailState);
-        tvBlocks = root.findViewById(R.id.tvMetricBlocks);
-        tvBlocksLabel = root.findViewById(R.id.tvMetricBlocksLabel);
-        tvAcks = root.findViewById(R.id.tvMetricAcks);
-        tvAcksLabel = root.findViewById(R.id.tvMetricAcksLabel);
-        tvRetries = root.findViewById(R.id.tvMetricRetries);
-        tvRetriesLabel = root.findViewById(R.id.tvMetricRetriesLabel);
-        tvSpeed = root.findViewById(R.id.tvMetricSpeed);
-        tvSpeedLabel = root.findViewById(R.id.tvMetricSpeedLabel);
-        tvGridTitle = root.findViewById(R.id.tvGridTitle);
-        tvGrid = root.findViewById(R.id.tvPacketGrid);
-        tvLegend = root.findViewById(R.id.tvGridLegend);
-        btnCancel = root.findViewById(R.id.btnCancelSend);
-        tvHistoryTitle = root.findViewById(R.id.tvHistoryTitle);
-
-        btnCancel.setOnClickListener(v -> session.cancelTransfer(selectedId));
-
-        RecyclerView rv = root.findViewById(R.id.rvTransfers);
-        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new TransferAdapter(session::participantName);
-        adapter.setOnItemClickListener(t -> {
-            selectedId = t.transferId;
-            userSelected = true;
-            render();
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
+        setContentView(R.layout.activity_transfer_detail);
+        View root = findViewById(android.R.id.content);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
         });
-        rv.setAdapter(adapter);
-        return root;
+        session = SessionManager.get(this);
+        transferId = getIntent().getIntExtra(EXTRA_ID, 0);
+
+        tvTop = findViewById(R.id.tvTopTitle);
+        tvDetailTitle = findViewById(R.id.tvDetailTitle);
+        tvNode1Name = findViewById(R.id.tvNode1Name);
+        tvNode1Detail = findViewById(R.id.tvNode1Detail);
+        tvNode2Name = findViewById(R.id.tvNode2Name);
+        tvNode2Detail = findViewById(R.id.tvNode2Detail);
+        tvNode3Name = findViewById(R.id.tvNode3Name);
+        tvNode3Detail = findViewById(R.id.tvNode3Detail);
+        node2 = findViewById(R.id.node2);
+        line2 = findViewById(R.id.tvLine2);
+        tvFile = findViewById(R.id.tvDetailFile);
+        tvPercent = findViewById(R.id.tvDetailPercent);
+        pbDetail = findViewById(R.id.pbDetail);
+        tvState = findViewById(R.id.tvDetailState);
+        tvBlocks = findViewById(R.id.tvMetricBlocks);
+        tvBlocksLabel = findViewById(R.id.tvMetricBlocksLabel);
+        tvAcks = findViewById(R.id.tvMetricAcks);
+        tvAcksLabel = findViewById(R.id.tvMetricAcksLabel);
+        tvRetries = findViewById(R.id.tvMetricRetries);
+        tvRetriesLabel = findViewById(R.id.tvMetricRetriesLabel);
+        tvSpeed = findViewById(R.id.tvMetricSpeed);
+        tvSpeedLabel = findViewById(R.id.tvMetricSpeedLabel);
+        tvGridTitle = findViewById(R.id.tvGridTitle);
+        tvGrid = findViewById(R.id.tvPacketGrid);
+        tvLegend = findViewById(R.id.tvGridLegend);
+        btnCancel = findViewById(R.id.btnCancelSend);
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        btnCancel.setOnClickListener(v -> session.cancelTransfer(transferId));
     }
 
     @Override
-    public void onStart() {
+    protected void onStart() {
         super.onStart();
+        if (session.getTransfer(transferId) == null) {
+            finish(); // transfert inconnu (application redémarrée)
+            return;
+        }
         session.addListener(this);
         ui.post(tick);
     }
 
     @Override
-    public void onStop() {
+    protected void onStop() {
         ui.removeCallbacks(tick);
         session.removeListener(this);
         super.onStop();
@@ -127,37 +123,14 @@ public class TransfersFragment extends Fragment implements SessionManager.Listen
 
     @Override
     public void onTransferChanged(Transfer t) {
-        // Un nouveau transfert démarre : on le suit, sauf si l'utilisateur en regarde un autre en cours.
-        Transfer current = session.getTransfer(selectedId);
-        boolean currentActive = current != null && !current.state.isFinished();
-        if (!t.state.isFinished() && (!userSelected || !currentActive)) {
-            selectedId = t.transferId;
-        }
-        render();
+        if (t.transferId == transferId) render();
     }
-
-    // ------------------------------------------------------------------
 
     private void render() {
-        if (getView() == null) return;
-        List<Transfer> all = session.getTransfers();
-        boolean empty = all.isEmpty();
-        tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
-        tvHistoryTitle.setVisibility(empty ? View.GONE : View.VISIBLE);
-
-        Transfer t = session.getTransfer(selectedId);
-        if (t == null && !empty) {
-            t = firstActiveOr(all);
-            selectedId = t.transferId;
-        }
-        adapter.setTransfers(all, selectedId);
-        detail.setVisibility(t == null ? View.GONE : View.VISIBLE);
-        if (t != null) showDetail(t);
-    }
-
-    private static Transfer firstActiveOr(List<Transfer> all) {
-        for (Transfer x : all) if (!x.state.isFinished()) return x;
-        return all.get(0); // le plus récent
+        Transfer t = session.getTransfer(transferId);
+        if (t == null) return;
+        tvTop.setText(t.fileName);
+        showDetail(t);
     }
 
     private void showDetail(Transfer t) {

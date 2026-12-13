@@ -61,6 +61,9 @@ public final class SessionManager {
 
     private static final String PREFS = "hotrelay";
     private static final String KEY_NAME = "device_name";
+    private static final String KEY_AUTO = "auto_start";
+    /** Hôte : vérification que le hotspot est toujours activé. */
+    private static final long HOTSPOT_CHECK_MS = 3000;
 
     private static SessionManager instance;
 
@@ -118,6 +121,15 @@ public final class SessionManager {
         prefs().edit().putString(KEY_NAME, name == null ? "" : name.trim()).apply();
     }
 
+    /** Mode automatique : démarrer le relais / rejoindre la session dès l'ouverture. */
+    public boolean isAutoStart() {
+        return prefs().getBoolean(KEY_AUTO, false);
+    }
+
+    public void setAutoStart(boolean auto) {
+        prefs().edit().putBoolean(KEY_AUTO, auto).apply();
+    }
+
     private SharedPreferences prefs() {
         return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -145,6 +157,8 @@ public final class SessionManager {
         status = Status.CONNECTED;
         myId = Hrp.HOST_ID;
         hostName = getDeviceName();
+        SessionService.start(app);
+        main.postDelayed(hotspotWatch, HOTSPOT_CHECK_MS);
         notifyChanged();
     }
 
@@ -165,9 +179,22 @@ public final class SessionManager {
         notifyChanged();
     }
 
+    /** Hôte : si le point d'accès est coupé, la session s'arrête (EXIT à tous). */
+    private final Runnable hotspotWatch = new Runnable() {
+        @Override
+        public void run() {
+            if (role != Role.HOST) return;
+            if (NetworkUtils.getHotspotIp(app) == null) {
+                endSession(app.getString(R.string.hotspot_off_reason));
+                return;
+            }
+            main.postDelayed(this, HOTSPOT_CHECK_MS);
+        }
+    };
+
     /** IP à afficher aux invités (interface du hotspot), ou {@code null}. */
     public String getHotspotIp() {
-        InetAddress a = NetworkUtils.getHotspotIp();
+        InetAddress a = NetworkUtils.getHotspotIp(app);
         return a == null ? null : a.getHostAddress();
     }
 
@@ -215,6 +242,7 @@ public final class SessionManager {
         hostIp = hostAddress;
         role = Role.CLIENT;
         status = Status.JOINING;
+        SessionService.start(app);
         notifyChanged();
     }
 
@@ -342,12 +370,20 @@ public final class SessionManager {
     /** Arrête la session en cours (hôte : EXIT ×3 ; client : BYE). */
     public void stop() {
         stopEngine("session fermée");
+        main.removeCallbacks(hotspotWatch);
         if (host != null) host.stop();
         if (client != null) client.leave();
         reset();
     }
 
+    /** Fin de session non demandée par l'utilisateur : arrêt + message aux écrans. */
+    private void endSession(String reason) {
+        stop();
+        for (Listener l : listeners) l.onSessionEnded(reason);
+    }
+
     private void reset() {
+        SessionService.stop(app);
         host = null;
         client = null;
         role = Role.NONE;
