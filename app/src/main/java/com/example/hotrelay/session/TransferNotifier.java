@@ -19,7 +19,7 @@ import com.example.hotrelay.transfer.Transfer;
 
 /**
  * Notification à la fin d'un transfert (#27) : envoyé, reçu ou échoué.
- * Un appui ouvre l'onglet Transferts.
+ * Un appui ouvre le détail du transfert.
  */
 final class TransferNotifier {
 
@@ -57,7 +57,7 @@ final class TransferNotifier {
         }
 
         Intent open = new Intent(app, MainActivity.class)
-                .putExtra(MainActivity.EXTRA_TAB, R.id.navigation_transfers)
+                .putExtra(MainActivity.EXTRA_TRANSFER_ID, t.transferId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(app, t.transferId, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

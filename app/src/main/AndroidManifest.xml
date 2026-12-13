@@ -9,6 +9,12 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Notification à la fin d'un transfert (#27), demandée au lancement sur Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Session active en arrière-plan : service au premier plan (Android 14 : type « appareil connecté »,
+         qui exige aussi CHANGE_WIFI_STATE), processeur et Wi-Fi gardés éveillés -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:allowBackup="true"
@@ -20,10 +26,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.HotRelay">
 
-        <!-- Main Navigation Activity -->
+        <!-- Écran unique : accueil dynamique ou session -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -31,38 +38,17 @@
             </intent-filter>
         </activity>
 
-        <!-- Host Session Activity -->
+        <!-- Détail d'un transfert -->
         <activity
-            android:name=".ui.host.HostSessionActivity"
+            android:name=".ui.transfers.TransferDetailActivity"
             android:exported="false"
-            android:label="@string/host_session_title"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Join Host Activity -->
-        <activity
-            android:name=".ui.join.JoinHostActivity"
+        <!-- Garde la session en vie quand l'app est fermée -->
+        <service
+            android:name=".session.SessionService"
             android:exported="false"
-            android:label="@string/join_host_title"
-            android:parentActivityName=".MainActivity" />
-
-        <!-- Send File Activity -->
-        <activity
-            android:name=".ui.send.SendFileActivity"
-            android:exported="false"
-            android:label="@string/send_file_title"
-            android:parentActivityName=".MainActivity" />
-
-        <!-- TEMPORAIRE : écran de test réseau (#10, #13). À retirer avant la démo. -->
-        <activity
-            android:name=".debug.NetworkTestActivity"
-            android:exported="true"
-            android:label="HotRelay Test réseau">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:foregroundServiceType="connectedDevice" />
     </application>
 
 </manifest>

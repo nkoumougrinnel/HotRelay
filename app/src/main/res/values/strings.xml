@@ -1,110 +1,69 @@
 <resources>
     <string name="app_name">HotRelay</string>
-    <string name="app_subtitle">Partagez des fichiers entre téléphones, sans Internet, grâce au hotspot d\'un téléphone hôte.</string>
-
-    <!-- Navigation -->
-    <string name="nav_home">Accueil</string>
-    <string name="nav_transfers">Transferts</string>
-    <string name="nav_devices">Appareils</string>
-    <string name="nav_settings">Paramètres</string>
-
-    <!-- Home Screen (Screen 1) -->
-    <string name="before_you_start">AVANT DE COMMENCER</string>
-    <string name="step_1">❶ Un téléphone active son point d\'accès dans les réglages Android.</string>
-    <string name="step_2">❷ Les autres se connectent à ce hotspot en Wi-Fi.</string>
-    <string name="become_host">Devenir l\'hôte relais</string>
-    <string name="become_host_desc">Mon hotspot est activé</string>
-    <string name="join_host">Rejoindre un hôte</string>
-    <string name="join_host_desc">Je suis connecté à son hotspot</string>
+    <string name="back">Retour</string>
+    <string name="options">Options</string>
     <string name="footer_local_notice">Réseau local uniquement • aucun cloud • aucune donnée mobile</string>
 
-    <!-- Host Session Screen (Screen 2a) -->
-    <string name="host_session_title">Hôte relais</string>
-    <string name="host_relay_title">Hôte relais</string>
-    <string name="relay_active">Relais actif</string>
-    <string name="guest_address_label">Adresse à donner aux invités :</string>
-    <string name="host_keep_open_notice">Laissez cet écran ouvert : tous les fichiers passent par ce téléphone.</string>
-    <string name="stop_relay">Arrêter le relais</string>
+    <!-- Accueil dynamique (écrans 1 et 2) -->
+    <string name="state_none_title">Vous n\'êtes sur aucun réseau HotRelay</string>
+    <string name="state_none_text">Un téléphone partage son point d\'accès, les autres s\'y connectent en Wi-Fi. L\'écran change tout seul dès que le réseau est prêt.</string>
+    <string name="guide_share_title">Je partage</string>
+    <string name="guide_share_text">Activer mon point d\'accès</string>
+    <string name="guide_join_title">Je rejoins un ami</string>
+    <string name="guide_join_text">Me connecter à son hotspot en Wi-Fi</string>
+    <string name="state_hotspot_title">📡 Votre point d\'accès est activé</string>
+    <string name="state_hotspot_text">Vous serez l\'hôte : les autres téléphones se connectent à votre hotspot et leurs fichiers passent par ce téléphone (%1$s).</string>
+    <string name="state_wifi_title">📶 Connecté à un Wi-Fi</string>
+    <string name="state_wifi_text">Hôte probable : %1$s</string>
+    <string name="state_wifi_no_gateway">Adresse de l\'hôte introuvable sur ce Wi-Fi.</string>
+    <string name="start_relay">Démarrer le relais</string>
+    <string name="join_session">Rejoindre la session</string>
+    <string name="searching_session">Recherche de la session…</string>
+    <string name="retry">Réessayer</string>
+    <string name="start_error">Impossible de démarrer : %1$s</string>
+    <string name="your_name_label">Mon nom (visible par les autres)</string>
+    <string name="auto_start">Démarrer / rejoindre automatiquement</string>
+    <string name="auto_on_hint">Mode automatique activé : le relais démarre ou la session est rejointe dès l\'ouverture (menu ⋮).</string>
 
-    <!-- Join Screen (Screen 2b) -->
-    <string name="join_host_title">Rejoindre un hôte</string>
-    <string name="join_host_instruction">Saisissez l\'adresse affichée sur l\'écran de l\'hôte.</string>
-    <string name="host_ip_label">Adresse IP de l\'hôte</string>
-    <string name="port_label">Port</string>
-    <string name="your_name_label">Votre nom</string>
-    <string name="connect">Se connecter</string>
-
-    <!-- Send Screen (Screen 3) -->
-    <string name="send_file_title">Envoyer</string>
-    <string name="send_title">Envoyer</string>
-    <string name="send_via_relay">Envoyer via le relais</string>
-
-    <!-- Progress Screen (Screen 4) -->
-    <string name="sending_in_progress">Envoi en cours</string>
-    <string name="cancel_send">Annuler l\'envoi</string>
-
-    <!-- Session réelle (#16, #18) -->
-    <string name="status_host">Hôte</string>
-    <string name="status_connected">Connecté</string>
-    <string name="status_disconnected">Déconnecté</string>
+    <!-- Session (écran 3) -->
+    <string name="session_title_host">Vous êtes l\'hôte</string>
+    <string name="session_title_client">Session de %1$s</string>
+    <plurals name="devices_count">
+        <item quantity="one">%d appareil</item>
+        <item quantity="other">%d appareils</item>
+    </plurals>
+    <string name="guest_address_label">Adresse de l\'hôte</string>
     <string name="udp_port_label">port UDP %1$d</string>
     <string name="host_ip_unknown">IP introuvable</string>
-    <string name="host_ip_unknown_hint">Activez le point d\'accès Wi-Fi de ce téléphone, puis revenez sur cet écran.</string>
-    <string name="host_port_error">Impossible d\'ouvrir le port %1$d : %2$s</string>
-    <string name="no_clients_yet">En attente d\'appareils… Les invités se connectent à votre hotspot puis appuient sur « Rejoindre un hôte ».</string>
-    <string name="no_transfer_in_progress">Aucun transfert en cours</string>
-    <string name="host_ip_detected">Détectée automatiquement depuis votre Wi-Fi</string>
-    <string name="host_ip_not_detected">Non détectée : vérifiez que vous êtes connecté au hotspot de l\'hôte</string>
-    <string name="invalid_ip">Adresse IP invalide</string>
-    <string name="name_required">Saisissez votre nom</string>
-    <string name="connecting">Connexion…</string>
-    <string name="joined_as">Connecté à « %1$s » (ID %2$d)</string>
-    <string name="session_busy_client">Vous êtes déjà dans une session. Quittez-la d\'abord (onglet Appareils).</string>
-    <string name="session_busy_host">Vous êtes l\'hôte d\'une session. Arrêtez le relais d\'abord.</string>
-    <string name="devices_no_session">Aucune session.\nCréez-en une ou rejoignez un hôte depuis l\'accueil.</string>
-    <string name="devices_joining">Connexion à l\'hôte…</string>
-    <string name="devices_session_host">Vous êtes l\'hôte · %1$d participant(s)</string>
-    <string name="devices_session_client">Session de « %1$s » · %2$d participant(s)</string>
-    <string name="leave_session">Quitter la session</string>
-    <string name="session_ended">Session terminée : %1$s</string>
-    <string name="device_name_saved">Nom enregistré</string>
-
-    <!-- Envoi : choix du destinataire et du fichier (#7, #23) -->
-    <string name="no_recipient">Aucun autre appareil dans la session pour l\'instant.</string>
-    <string name="no_file_selected">Aucun fichier choisi</string>
-    <string name="tap_to_browse">Appuyez pour parcourir le téléphone</string>
-    <string name="choose">Choisir</string>
-    <string name="change">Changer</string>
-    <string name="file_meta">%1$s • %2$d paquets</string>
+    <string name="devices_section">APPAREILS · TOUCHER POUR ENVOYER UN FICHIER</string>
+    <string name="waiting_devices">En attente d\'appareils… Ils se connectent à votre hotspot puis ouvrent HotRelay.</string>
+    <string name="me_label">Vous : %1$s (ID %2$d)</string>
+    <string name="transfers_section">TRANSFERTS</string>
+    <string name="no_transfers_hint">Touchez un appareil pour lui envoyer un fichier.</string>
+    <string name="status_host">Hôte</string>
+    <string name="id_label">ID %1$d</string>
+    <string name="sending_to">« %1$s » part vers %2$s</string>
     <string name="file_unreadable">Impossible de lire ce fichier : %1$s</string>
-    <string name="send_via_host">Via l\'hôte %1$s</string>
-    <string name="send_via_host_unknown">Via l\'hôte</string>
-    <string name="send_as_host">Vous êtes le relais : le fichier part directement</string>
-    <string name="send_no_session">Rejoignez ou créez une session pour envoyer un fichier.</string>
-    <string name="status_offline">Hors session</string>
-    <string name="recipient_label">%1$s · ID %2$s</string>
-    <string name="recipient_host_label">%1$s (hôte) · ID %2$s</string>
-    <string name="send_need_recipient">Choisissez un destinataire</string>
-    <string name="send_need_file">Choisissez un fichier</string>
-    <string name="send_ready">%1$s → %2$s</string>
-    <string name="send_file">Envoyer un fichier</string>
-
-    <!-- Transferts (#22) -->
-    <string name="transfer_to">%1$s → %2$s</string>
-    <string name="transfer_waiting">En attente du destinataire…</string>
-    <string name="transfer_sending">%1$d / %2$d paquets</string>
-    <string name="transfer_verifying">Vérification SHA-256…</string>
-    <string name="transfer_done">Terminé ✓ fichier vérifié</string>
-    <string name="transfer_failed">Échec : %1$s</string>
-    <string name="transfer_cancelled">Annulé</string>
     <string name="send_failed_no_session">Envoi impossible : pas de session connectée</string>
-    <string name="received_file">Reçu de %1$s : %2$s (Téléchargements/HotRelay)</string>
-    <string name="receive_failed">Réception de %1$s échouée : %2$s</string>
-    <string name="receiving_file">Réception de « %1$s » de %2$s…</string>
+    <string name="stop_relay">Arrêter le relais</string>
+    <string name="leave_session">Quitter la session</string>
+    <string name="confirm_stop_host">Tous les appareils seront déconnectés et les transferts en cours interrompus.</string>
+    <string name="confirm_leave">Les transferts en cours seront interrompus.</string>
+    <string name="session_ended">Session terminée : %1$s</string>
+    <string name="hotspot_off_reason">point d\'accès coupé</string>
 
-    <!-- Onglet Transferts (#23, #27) -->
-    <string name="no_transfers">Aucun transfert pour l\'instant.\nEnvoyez un fichier depuis l\'onglet Appareils.</string>
-    <string name="history">HISTORIQUE</string>
+    <!-- Lignes de transfert -->
+    <string name="item_sent_to">Envoyé à %1$s • %2$s</string>
+    <string name="item_received_from">Reçu de %1$s • %2$s</string>
+    <string name="item_in_progress">%1$d %% • via l\'hôte</string>
+    <string name="item_waiting">En attente…</string>
+    <string name="item_verifying">Vérification…</string>
+    <string name="item_done_out">Transfert réussi</string>
+    <string name="item_done_in">Reçu • Terminé</string>
+    <string name="item_failed">Échec • %1$s</string>
+    <string name="item_cancelled">Annulé</string>
+
+    <!-- Détail d'un transfert (écran 4) -->
     <string name="detail_sending">ENVOI EN COURS</string>
     <string name="detail_receiving">RÉCEPTION EN COURS</string>
     <string name="detail_sent">ENVOI TERMINÉ</string>
@@ -114,9 +73,13 @@
     <string name="you">Vous</string>
     <string name="you_host">Vous (hôte)</string>
     <string name="host">Hôte</string>
-    <string name="id_label">ID %1$d</string>
     <string name="bytes_progress">%1$s sur %2$s</string>
     <string name="bytes_progress_eta">%1$s sur %2$s • environ %3$s restante(s)</string>
+    <string name="transfer_waiting">En attente du destinataire…</string>
+    <string name="transfer_verifying">Vérification SHA-256…</string>
+    <string name="transfer_done">Terminé ✓ fichier vérifié</string>
+    <string name="transfer_failed">Échec : %1$s</string>
+    <string name="transfer_cancelled">Annulé</string>
     <string name="metric_blocks_sent">Paquets confirmés</string>
     <string name="metric_blocks_received">Paquets reçus</string>
     <string name="metric_take_sent">TAKE envoyés</string>
@@ -128,15 +91,19 @@
     <string name="grid_title_grouped">PAQUETS · %1$d BLOCS (1 case ≈ %2$d blocs)</string>
     <string name="grid_legend_out">🟩 NICE reçu     🟧 Retransmis     🟦 Envoyé, en attente\n⬜ À envoyer</string>
     <string name="grid_legend_in">🟩 Reçu et écrit     🟧 Reçu en double     🟦 En cours\n⬜ À recevoir</string>
-    <string name="item_sent_to">Envoyé à %1$s • %2$s</string>
-    <string name="item_received_from">Reçu de %1$s • %2$s</string>
-    <string name="item_in_progress">%1$d %% • via l\'hôte</string>
-    <string name="item_waiting">En attente…</string>
-    <string name="item_verifying">Vérification…</string>
-    <string name="item_done_out">Transfert réussi</string>
-    <string name="item_done_in">Reçu • Terminé</string>
-    <string name="item_failed">Échec • %1$s</string>
-    <string name="item_cancelled">Annulé</string>
+    <string name="cancel_send">Annuler l\'envoi</string>
+
+    <!-- Réception : messages courts -->
+    <string name="receiving_file">Réception de « %1$s » de %2$s…</string>
+    <string name="received_file">Reçu de %1$s : %2$s (Téléchargements/HotRelay)</string>
+    <string name="receive_failed">Réception de %1$s échouée : %2$s</string>
+
+    <!-- Notifications -->
+    <string name="service_channel">Session active</string>
+    <string name="service_title">HotRelay · session active</string>
+    <string name="service_joining">Recherche de la session…</string>
+    <string name="service_host">Hôte · %1$d participant(s)</string>
+    <string name="service_client">Session de %1$s · %2$d participant(s)</string>
     <string name="notif_channel">Transferts</string>
     <string name="notif_sent_title">Fichier envoyé</string>
     <string name="notif_received_title">Fichier reçu</string>

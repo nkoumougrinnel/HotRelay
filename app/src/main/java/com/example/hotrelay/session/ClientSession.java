@@ -144,7 +144,8 @@ public final class ClientSession {
     private void sendNew(int attempt) {
         if (state != State.JOINING) return;
         if (attempt > Hrp.MAX_RETRIES) {
-            fail("L'hôte ne répond pas (" + hostIp.getHostAddress() + ")");
+            fail("Aucune session HotRelay trouvée sur ce Wi-Fi ("
+                    + hostIp.getHostAddress() + " ne répond pas). Démarrez le relais sur le téléphone hôte, puis réessayez.");
             return;
         }
         Log.d(TAG, "NEW essai " + attempt + " → " + hostIp.getHostAddress());

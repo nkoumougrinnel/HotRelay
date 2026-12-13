@@ -91,27 +91,55 @@ public final class NetworkUtils {
     }
 
     /**
-     * IP de ce téléphone sur l'interface du hotspot (côté hôte), ou {@code null}.
-     * Les noms d'interface varient selon les marques : ap0, swlan0, wlan1, softap0…
+     * IP de ce téléphone sur l'interface de son point d'accès, ou {@code null} si le hotspot
+     * est coupé.
+     *
+     * <p>Android n'a pas d'API publique pour savoir si le hotspot est actif : on cherche une
+     * interface Wi-Fi qui a une adresse locale mais qui n'est <b>pas</b> celle d'un Wi-Fi
+     * auquel on est connecté en client (sinon on confondrait les deux, cf. #13).
+     * Les noms varient selon les marques : ap0, swlan0, softap0, wlan1…</p>
      */
-    public static InetAddress getHotspotIp() {
-        InetAddress fallback = null;
+    public static InetAddress getHotspotIp(Context context) {
+        java.util.Set<String> clientIfaces = wifiClientInterfaces(context);
+        InetAddress candidate = null;
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!ni.isUp() || ni.isLoopback()) continue;
                 String name = ni.getName().toLowerCase();
+                if (clientIfaces.contains(name)) continue; // Wi-Fi client, pas hotspot
+                boolean apName = name.startsWith("ap") || name.startsWith("swlan") || name.startsWith("softap");
+                boolean wlanName = name.startsWith("wlan") || name.startsWith("wifi");
+                if (!apName && !wlanName) continue; // données mobiles, USB, VPN…
                 for (InetAddress a : Collections.list(ni.getInetAddresses())) {
                     if (!(a instanceof Inet4Address) || !a.isSiteLocalAddress()) continue;
-                    if (name.startsWith("ap") || name.startsWith("swlan") || name.startsWith("softap")) {
-                        return a; // interface hotspot sûre
-                    }
-                    if (name.startsWith("wlan") && fallback == null) fallback = a;
+                    if (apName) return a; // nom sans ambiguïté
+                    if (candidate == null) candidate = a;
                 }
             }
         } catch (SocketException e) {
             Log.w(TAG, "interfaces : " + e.getMessage());
         }
-        return fallback;
+        return candidate;
+    }
+
+    /** Noms des interfaces utilisées pour un Wi-Fi auquel ce téléphone est connecté en client. */
+    private static java.util.Set<String> wifiClientInterfaces(Context context) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        ConnectivityManager cm = (ConnectivityManager) context.getApplicationContext()
+                .getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return out;
+        for (Network n : cm.getAllNetworks()) {
+            NetworkCapabilities caps = cm.getNetworkCapabilities(n);
+            if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) continue;
+            LinkProperties lp = cm.getLinkProperties(n);
+            if (lp != null && lp.getInterfaceName() != null) out.add(lp.getInterfaceName().toLowerCase());
+        }
+        return out;
+    }
+
+    /** true si ce téléphone est connecté à un Wi-Fi en tant que client. */
+    public static boolean isOnWifi(Context context) {
+        return !wifiClientInterfaces(context).isEmpty();
     }
 
     /** Lit une IP tapée par l'utilisateur ; {@code null} si ce n'est pas une IPv4 valide. */
