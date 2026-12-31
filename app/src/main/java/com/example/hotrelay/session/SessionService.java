@@ -164,7 +164,6 @@ public class SessionService extends Service implements SessionManager.Listener {
     }
 
     private void createChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationChannel ch = new NotificationChannel(CHANNEL,
                 getString(R.string.service_channel), NotificationManager.IMPORTANCE_LOW);
         NotificationManager nm = getSystemService(NotificationManager.class);

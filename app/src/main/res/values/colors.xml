@@ -1,44 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thème unique sombre, assorti au logo (bleu nuit + orange). -->
+<!-- HotRelay : 14 couleurs, thème unique sombre. Mêmes noms que tokens.css côté serveur. -->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-
-    <!-- Fonds -->
-    <color name="page_bg">#0F172A</color>
-    <color name="background">#0F172A</color>
+    <!-- Le seul fond, app et serveur, du haut en bas. Le logo s'y fond. -->
+    <color name="background">#0B1220</color>
+    <!-- Cartes, champs, tuiles, tableau. -->
     <color name="surface">#1E293B</color>
+    <!-- Pastille d'icône, ligne sélectionnée. Texte autorisé : text_primary, text_secondary. -->
     <color name="surface_high">#273449</color>
-    <color name="dark_slate">#0B1220</color>
-    <color name="dark_slate_card">#1E293B</color>
-    <color name="secondary_card">#1E293B</color>
-
-    <!-- Marque -->
-    <color name="primary">#EA580C</color>
-    <color name="primary_dark">#C2410C</color>
-    <color name="primary_light">#7C2D12</color>
-    <color name="rust_orange">#EA580C</color>
-    <color name="orange_hotspot">#FF7A2F</color>
-
-    <!-- Pastilles d'icônes -->
-    <color name="badge_orange_light">#3B1D10</color>
-    <color name="badge_wifi_light">#273449</color>
-
-    <!-- Textes -->
-    <color name="text_primary">#F8FAFC</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="text_muted">#64748B</color>
-
-    <!-- États -->
-    <color name="status_green">#4ADE80</color>
-    <color name="status_green_bg">#14532D</color>
-    <color name="status_red">#F87171</color>
-    <color name="status_red_bg">#7F1D1D</color>
-    <color name="accent_green">#4ADE80</color>
-    <color name="accent_green_dark">#22C55E</color>
-    <color name="accent_green_light">#14532D</color>
-
-    <!-- Bordures -->
+    <!-- Contour décoratif des cartes et filets de tableau. Trop discret pour un champ. -->
     <color name="card_stroke">#334155</color>
-    <color name="divider">#1E293B</color>
+    <!-- Contour d'un champ, d'un interrupteur ou d'un bouton secondaire (3:1 sur surface). -->
+    <color name="control_stroke">#6B7C93</color>
+    <!-- Le seul orange. Action principale, relais, transfert en cours. Remplace #EA580C. -->
+    <color name="primary">#FF7A2F</color>
+    <!-- Texte et icône posés sur primary (7,2:1). Le blanc n'y passe pas. -->
+    <color name="on_primary">#0B1220</color>
+    <!-- Pastille orange sombre derrière le logo ou une icône primary. -->
+    <color name="primary_container">#3B1D10</color>
+    <!-- Titres, noms, valeurs. -->
+    <color name="text_primary">#F8FAFC</color>
+    <!-- Libellés, aides, légendes. Remplace aussi text_muted, trop peu contrasté. -->
+    <color name="text_secondary">#94A3B8</color>
+    <!-- Réussi, confirmé, connecté. Toujours avec une icône ou un mot. -->
+    <color name="status_green">#4ADE80</color>
+    <!-- Fond d'une étiquette de réussite. -->
+    <color name="status_green_bg">#14532D</color>
+    <!-- Échec, action qui coupe la session. -->
+    <color name="status_red">#F87171</color>
+    <!-- Fond d'une étiquette d'échec. -->
+    <color name="status_red_bg">#45191E</color>
 </resources>

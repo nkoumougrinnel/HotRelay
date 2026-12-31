@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Légende de la grille : renvoyé (orange + point) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <size android:width="14dp" android:height="12dp" />
+            <solid android:color="@color/primary" />
+            <corners android:radius="@dimen/radius_small" />
+        </shape>
+    </item>
+    <item android:width="4dp" android:height="4dp" android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/background" />
+        </shape>
+    </item>
+</layer-list>

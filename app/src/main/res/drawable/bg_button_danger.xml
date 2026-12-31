@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bouton danger : contour rouge, pour ce qui coupe la session -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33FFFFFF">
+    android:color="#33F87171">
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/status_red" />
-            <corners android:radius="14dp" />
+        <shape>
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="1.5dp" android:color="@color/status_red" />
+            <corners android:radius="@dimen/radius_control" />
         </shape>
     </item>
 </ripple>

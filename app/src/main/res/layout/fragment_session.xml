@@ -1,91 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Écran 3 : la session, identique pour l'hôte et les clients. -->
+<!-- Session (maquettes app-4a, app-4b), la même pour l'hôte et les clients.
+     Un seul fond : pas de bandeau, ce sont les cartes qui créent les niveaux. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/sessionRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
-
-    <!-- Bandeau : état de la session -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/dark_slate"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="16dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="16dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <View
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:background="@drawable/bg_badge_green"
-                android:backgroundTint="@color/status_green" />
-
-            <TextView
-                android:id="@+id/tvSessionTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvSessionSubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
-
-        <!-- Hôte seulement : adresse à donner aux invités -->
-        <LinearLayout
-            android:id="@+id/hostIpBlock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/guest_address_label"
-                android:textColor="@color/text_muted"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tvHostIp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/white"
-                android:textSize="30sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvHostPort"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/orange_hotspot"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -97,81 +18,129 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingStart="@dimen/page_margin"
+            android:paddingTop="@dimen/space_4"
+            android:paddingEnd="@dimen/page_margin"
+            android:paddingBottom="@dimen/page_margin">
+
+            <!-- Titre, nombre d'appareils, pastille « En ligne » -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvSessionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:textAppearance="@style/TextAppearance.HotRelay.Title" />
+
+                    <TextView
+                        android:id="@+id/tvSessionSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.HotRelay.Body" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvLive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_3"
+                    android:drawablePadding="@dimen/space_2"
+                    android:gravity="center_vertical"
+                    android:text="@string/live_online"
+                    android:textAppearance="@style/TextAppearance.HotRelay.Body"
+                    android:textColor="@color/status_green"
+                    android:textStyle="bold"
+                    app:drawableStartCompat="@drawable/bg_live_dot" />
+            </LinearLayout>
+
+            <!-- Adresse de l'hôte : en grand chez l'hôte (à recopier), discrète chez un client -->
+            <TextView
+                android:id="@+id/tvAddressLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:textAppearance="@style/TextAppearance.HotRelay.Caption" />
 
             <TextView
-                style="@style/HotRelay.SectionTitle"
-                android:text="@string/devices_section" />
+                android:id="@+id/tvHostIp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.HotRelay.Display" />
+
+            <TextView
+                android:id="@+id/tvHostPort"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.HotRelay.Mono" />
+
+            <!-- Plus tard (journalisation, hôte seulement) : carte « Journal » ici -->
+
+            <!-- Appareils : toucher pour envoyer un fichier -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:text="@string/devices_section"
+                android:textAppearance="@style/TextAppearance.HotRelay.Strong" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvDevices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginStart="-4dp"
+                android:layout_marginTop="@dimen/space_1"
+                android:layout_marginEnd="-4dp"
                 android:nestedScrollingEnabled="false" />
 
             <TextView
                 android:id="@+id/tvNoDevices"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_rounded_card"
-                android:padding="16dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
+                style="@style/HotRelay.Card"
+                android:layout_marginTop="@dimen/space_2"
+                android:text="@string/waiting_devices"
+                android:textAppearance="@style/TextAppearance.HotRelay.Body"
                 android:visibility="gone" />
 
+            <!-- Mes transferts -->
             <TextView
-                android:id="@+id/tvMe"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textColor="@color/text_muted"
-                android:textSize="12sp" />
-
-            <TextView
-                style="@style/HotRelay.SectionTitle"
-                android:layout_marginTop="28dp"
-                android:text="@string/transfers_section" />
+                android:layout_marginTop="@dimen/space_5"
+                android:text="@string/transfers_section"
+                android:textAppearance="@style/TextAppearance.HotRelay.Strong" />
 
             <TextView
                 android:id="@+id/tvNoTransfers"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_rounded_card"
-                android:padding="16dp"
+                style="@style/HotRelay.Card"
+                android:layout_marginTop="@dimen/space_2"
                 android:text="@string/no_transfers_hint"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+                android:textAppearance="@style/TextAppearance.HotRelay.Body" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvTransfers"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="@dimen/space_2"
                 android:nestedScrollingEnabled="false" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Quitter la session / Arrêter le relais -->
-    <LinearLayout
+    <!-- Arrêter le relais / Quitter la session : danger, avec confirmation -->
+    <TextView
         android:id="@+id/btnLeave"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="20dp"
-        android:background="@drawable/bg_button_outline_orange"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:padding="16dp">
-
-        <TextView
-            android:id="@+id/tvLeaveLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+        style="@style/HotRelay.Button.Danger"
+        android:layout_marginStart="@dimen/page_margin"
+        android:layout_marginEnd="@dimen/page_margin"
+        android:layout_marginBottom="@dimen/page_margin" />
 </LinearLayout>

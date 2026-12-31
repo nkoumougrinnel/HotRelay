@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -20,10 +21,13 @@ import com.example.hotrelay.files.FileInfo;
 import com.example.hotrelay.protocol.Hrp;
 import com.example.hotrelay.session.SessionManager;
 import com.example.hotrelay.transfer.Transfer;
+import com.example.hotrelay.ui.adapter.TransferStatusText;
+import com.example.hotrelay.ui.widget.PacketGridView;
+import com.example.hotrelay.ui.widget.RouteBinder;
 
 /**
- * Écran 4 : détail d'un transfert (trajet, avancement, compteurs NICE / TAKE / renvois,
- * débit, grille des paquets en direct). Le Stop-and-Wait du protocole rendu visible.
+ * Détail d'un transfert (maquette app-5) : trajet, avancement, compteurs, grille des paquets.
+ * Le Stop-and-Wait du protocole rendu visible.
  */
 public class TransferDetailActivity extends AppCompatActivity implements SessionManager.Listener {
 
@@ -37,12 +41,12 @@ public class TransferDetailActivity extends AppCompatActivity implements Session
     private int transferId;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    private View btnCancel, node2, line2;
-    private TextView tvTop, tvDetailTitle, tvFile, tvPercent, tvState;
-    private TextView tvNode1Name, tvNode1Detail, tvNode2Name, tvNode2Detail, tvNode3Name, tvNode3Detail;
-    private TextView tvBlocks, tvBlocksLabel, tvAcks, tvAcksLabel, tvRetries, tvRetriesLabel, tvSpeed, tvSpeedLabel;
-    private TextView tvGridTitle, tvGrid, tvLegend;
+    private View route, btnCancel;
+    private TextView tvTop, tvFile, tvPercent, tvState;
+    private TextView tvBlocks, tvBlocksLabel, tvPackets, tvPacketsLabel, tvRetries, tvRetriesLabel, tvSpeed;
+    private TextView tvGridTitle, tvLegendDone, tvLegendRetried, tvLegendPending;
     private ProgressBar pbDetail;
+    private PacketGridView grid;
 
     /** Rafraîchit le débit et le temps restant chaque seconde, même sans nouveau paquet. */
     private final Runnable tick = new Runnable() {
@@ -58,8 +62,7 @@ public class TransferDetailActivity extends AppCompatActivity implements Session
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_transfer_detail);
-        View root = findViewById(android.R.id.content);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
@@ -67,35 +70,28 @@ public class TransferDetailActivity extends AppCompatActivity implements Session
         session = SessionManager.get(this);
         transferId = getIntent().getIntExtra(EXTRA_ID, 0);
 
+        route = findViewById(R.id.detailRoute);
         tvTop = findViewById(R.id.tvTopTitle);
-        tvDetailTitle = findViewById(R.id.tvDetailTitle);
-        tvNode1Name = findViewById(R.id.tvNode1Name);
-        tvNode1Detail = findViewById(R.id.tvNode1Detail);
-        tvNode2Name = findViewById(R.id.tvNode2Name);
-        tvNode2Detail = findViewById(R.id.tvNode2Detail);
-        tvNode3Name = findViewById(R.id.tvNode3Name);
-        tvNode3Detail = findViewById(R.id.tvNode3Detail);
-        node2 = findViewById(R.id.node2);
-        line2 = findViewById(R.id.tvLine2);
         tvFile = findViewById(R.id.tvDetailFile);
         tvPercent = findViewById(R.id.tvDetailPercent);
         pbDetail = findViewById(R.id.pbDetail);
         tvState = findViewById(R.id.tvDetailState);
         tvBlocks = findViewById(R.id.tvMetricBlocks);
         tvBlocksLabel = findViewById(R.id.tvMetricBlocksLabel);
-        tvAcks = findViewById(R.id.tvMetricAcks);
-        tvAcksLabel = findViewById(R.id.tvMetricAcksLabel);
+        tvPackets = findViewById(R.id.tvMetricPackets);
+        tvPacketsLabel = findViewById(R.id.tvMetricPacketsLabel);
         tvRetries = findViewById(R.id.tvMetricRetries);
         tvRetriesLabel = findViewById(R.id.tvMetricRetriesLabel);
         tvSpeed = findViewById(R.id.tvMetricSpeed);
-        tvSpeedLabel = findViewById(R.id.tvMetricSpeedLabel);
         tvGridTitle = findViewById(R.id.tvGridTitle);
-        tvGrid = findViewById(R.id.tvPacketGrid);
-        tvLegend = findViewById(R.id.tvGridLegend);
+        tvLegendDone = findViewById(R.id.tvLegendDone);
+        tvLegendRetried = findViewById(R.id.tvLegendRetried);
+        tvLegendPending = findViewById(R.id.tvLegendPending);
+        grid = findViewById(R.id.packetGrid);
         btnCancel = findViewById(R.id.btnCancelSend);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        btnCancel.setOnClickListener(v -> session.cancelTransfer(transferId));
+        btnCancel.setOnClickListener(v -> confirmCancel());
     }
 
     @Override
@@ -126,81 +122,74 @@ public class TransferDetailActivity extends AppCompatActivity implements Session
         if (t.transferId == transferId) render();
     }
 
+    // ------------------------------------------------------------------
+
     private void render() {
         Transfer t = session.getTransfer(transferId);
         if (t == null) return;
-        tvTop.setText(t.fileName);
-        showDetail(t);
-    }
 
-    private void showDetail(Transfer t) {
-        tvDetailTitle.setText(titleFor(t));
+        tvTop.setText(titleFor(t));
         showRoute(t);
 
         tvFile.setText(t.fileName);
-        tvPercent.setText(t.percent() + " %");
+        tvPercent.setText(getString(R.string.percent, t.percent()));
         pbDetail.setProgress(t.percent());
-        tvState.setText(stateLine(t));
+        showStateLine(t);
 
         long now = System.currentTimeMillis();
-        if (t.outgoing) {
-            tvBlocks.setText(t.blocksDone + " / " + t.blocksTotal);
-            tvBlocksLabel.setText(R.string.metric_blocks_sent);
-            tvAcks.setText(String.valueOf(t.packets));
-            tvAcksLabel.setText(R.string.metric_take_sent);
-            tvRetriesLabel.setText(R.string.metric_retries);
-            tvLegend.setText(R.string.grid_legend_out);
-        } else {
-            tvBlocks.setText(t.blocksDone + " / " + t.blocksTotal);
-            tvBlocksLabel.setText(R.string.metric_blocks_received);
-            tvAcks.setText(String.valueOf(t.packets));
-            tvAcksLabel.setText(R.string.metric_take_received);
-            tvRetriesLabel.setText(R.string.metric_duplicates);
-            tvLegend.setText(R.string.grid_legend_in);
-        }
+        tvBlocks.setText(getString(R.string.blocks_ratio, t.blocksDone, t.blocksTotal));
+        tvPackets.setText(String.valueOf(t.packets));
         tvRetries.setText(String.valueOf(t.retransmissions));
-        tvSpeed.setText(FileInfo.formatSize(t.bytesPerSecond(now)) + "/s");
-        tvSpeedLabel.setText(R.string.metric_speed);
+        tvSpeed.setText(getString(R.string.speed_value, FileInfo.formatSize(t.bytesPerSecond(now))));
+        if (t.outgoing) {
+            tvBlocksLabel.setText(R.string.metric_blocks_sent);
+            tvPacketsLabel.setText(R.string.metric_packets_sent);
+            tvRetriesLabel.setText(R.string.metric_retries);
+            tvLegendDone.setText(R.string.legend_done);
+            tvLegendRetried.setText(R.string.legend_retried);
+            tvLegendPending.setText(R.string.legend_pending_out);
+        } else {
+            tvBlocksLabel.setText(R.string.metric_blocks_received);
+            tvPacketsLabel.setText(R.string.metric_packets_received);
+            tvRetriesLabel.setText(R.string.metric_duplicates);
+            tvLegendDone.setText(R.string.legend_written);
+            tvLegendRetried.setText(R.string.legend_duplicate);
+            tvLegendPending.setText(R.string.legend_pending_in);
+        }
 
         int cells = t.gridCells();
         long perCell = Math.max(1, (t.blocksTotal + cells - 1) / cells);
         tvGridTitle.setText(perCell > 1
-                ? getString(R.string.grid_title_grouped, t.blocksTotal, perCell)
-                : getString(R.string.grid_title, t.blocksTotal));
-        tvGrid.setText(grid(t));
+                ? getString(R.string.grid_title_grouped, perCell)
+                : getString(R.string.grid_title_single));
+        grid.setTransfer(t);
 
         btnCancel.setVisibility(t.outgoing && !t.state.isFinished() ? View.VISIBLE : View.GONE);
     }
 
-    /** Trajet : l'expéditeur à gauche, le destinataire à droite, l'hôte au milieu s'il relaie. */
+    /**
+     * Trajet : l'expéditeur à gauche, le destinataire à droite, le relais au centre.
+     * Si l'hôte est lui-même un bout du trajet, il n'y a que deux nœuds.
+     */
     private void showRoute(Transfer t) {
         boolean iAmHost = session.getRole() == SessionManager.Role.HOST;
         String me = getString(iAmHost ? R.string.you_host : R.string.you);
-        String meDetail = getString(R.string.id_label, Math.max(0, session.getMyId()));
+        int myId = Math.max(0, session.getMyId());
+        String meDetail = iAmHost ? getString(R.string.host_with_id, myId) : getString(R.string.id_label, myId);
         String peer = session.participantName(t.peerId);
-        String peerDetail = getString(R.string.id_label, t.peerId);
+        String peerDetail = t.peerId == Hrp.HOST_ID
+                ? getString(R.string.host_with_id, t.peerId) : getString(R.string.id_label, t.peerId);
 
-        // L'hôte n'apparaît au milieu que s'il relaie entre deux clients.
         boolean relayed = !iAmHost && t.peerId != Hrp.HOST_ID;
-        node2.setVisibility(relayed ? View.VISIBLE : View.GONE);
-        line2.setVisibility(relayed ? View.VISIBLE : View.GONE);
-        if (relayed) {
-            tvNode2Name.setText(R.string.host);
-            String ip = session.getHostAddress();
-            tvNode2Detail.setText(ip != null ? ip : session.getHostName());
-        }
+        String relayName = relayed ? session.getHostName() : null;
+        String relayDetail = relayed ? getString(R.string.host_with_id, Hrp.HOST_ID) : null;
 
         if (t.outgoing) {
-            tvNode1Name.setText(me);
-            tvNode1Detail.setText(meDetail);
-            tvNode3Name.setText(peer);
-            tvNode3Detail.setText(peerDetail);
+            RouteBinder.bind(route, me, meDetail, relayName, relayDetail, peer, peerDetail);
         } else {
-            tvNode1Name.setText(peer);
-            tvNode1Detail.setText(peerDetail);
-            tvNode3Name.setText(me);
-            tvNode3Detail.setText(meDetail);
+            RouteBinder.bind(route, peer, peerDetail, relayName, relayDetail, me, meDetail);
         }
+        RouteBinder.setCut(route, t.state == Transfer.State.FAILED);
     }
 
     private String titleFor(Transfer t) {
@@ -212,51 +201,38 @@ public class TransferDetailActivity extends AppCompatActivity implements Session
         }
     }
 
-    private String stateLine(Transfer t) {
+    /** « 1,2 Mo sur 1,8 Mo, encore 33 s environ », ou le statut (icône + mot) une fois fini. */
+    private void showStateLine(Transfer t) {
         String done = FileInfo.formatSize(t.bytesDone());
         String total = FileInfo.formatSize(t.fileSize);
-        switch (t.state) {
-            case WAITING_ACCEPT: return getString(R.string.transfer_waiting);
-            case VERIFYING: return getString(R.string.transfer_verifying);
-            case COMPLETED: return getString(R.string.transfer_done) + " • " + total;
-            case FAILED: return getString(R.string.transfer_failed, t.error);
-            case CANCELLED: return getString(R.string.transfer_cancelled);
-            default:
-                long speed = t.bytesPerSecond(System.currentTimeMillis());
-                if (speed <= 0) return getString(R.string.bytes_progress, done, total);
-                long seconds = (t.fileSize - t.bytesDone()) / speed;
-                return getString(R.string.bytes_progress_eta, done, total, duration(seconds));
+        if (t.state.isFinished() || t.state == Transfer.State.WAITING_ACCEPT
+                || t.state == Transfer.State.VERIFYING) {
+            TransferStatusText.bind(tvState, t, true);
+            return;
+        }
+        tvState.setCompoundDrawablesRelative(null, null, null, null);
+        tvState.setTextColor(getColor(R.color.text_secondary));
+        long speed = t.bytesPerSecond(System.currentTimeMillis());
+        if (speed <= 0) {
+            tvState.setText(getString(R.string.bytes_progress, done, total));
+        } else {
+            long seconds = (t.fileSize - t.bytesDone()) / speed;
+            tvState.setText(getString(R.string.bytes_progress_eta, done, total, duration(seconds)));
         }
     }
 
-    private static String duration(long s) {
-        if (s < 60) return Math.max(1, s) + " s";
-        return (s / 60) + " min " + (s % 60) + " s";
+    private String duration(long s) {
+        if (s < 60) return getString(R.string.duration_seconds, Math.max(1, s));
+        return getString(R.string.duration_minutes, s / 60, s % 60);
     }
 
-    /**
-     * Grille des paquets : chaque case regroupe un ou plusieurs blocs.
-     * 🟩 confirmé · 🟧 au moins un renvoi / doublon · 🟦 en cours · ⬜ à venir.
-     */
-    private static String grid(Transfer t) {
-        int cells = t.gridCells();
-        if (t.blocksTotal == 0) return "🟩";
-        int doneCells = (int) (t.blocksDone * cells / t.blocksTotal); // cases entièrement terminées
-        boolean active = !t.state.isFinished();
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < cells; i++) {
-            boolean retried = (t.retriedCells & (1L << i)) != 0;
-            String cell;
-            if (i < doneCells || t.state == Transfer.State.COMPLETED) {
-                cell = retried ? "🟧" : "🟩";
-            } else if (i == doneCells && active) {
-                cell = retried ? "🟧" : "🟦";
-            } else {
-                cell = "⬜";
-            }
-            sb.append(cell);
-            if ((i + 1) % 15 == 0 && i + 1 < cells) sb.append('\n');
-        }
-        return sb.toString();
+    /** Annuler l'envoi coupe le transfert : toujours une confirmation (DESIGN.md, bouton Danger). */
+    private void confirmCancel() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.cancel_send)
+                .setMessage(R.string.confirm_cancel_send)
+                .setNegativeButton(R.string.keep_sending, null)
+                .setPositiveButton(R.string.cancel_send, (d, w) -> session.cancelTransfer(transferId))
+                .show();
     }
 }

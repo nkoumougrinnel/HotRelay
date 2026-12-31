@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retour visuel au toucher d'une carte cliquable -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#1FF8FAFC">
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="@color/text_primary" />
+            <corners android:radius="@dimen/radius_card" />
+        </shape>
+    </item>
+</ripple>

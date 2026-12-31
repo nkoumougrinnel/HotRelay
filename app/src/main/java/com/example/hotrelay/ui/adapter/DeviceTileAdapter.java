@@ -1,13 +1,12 @@
 package com.example.hotrelay.ui.adapter;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.hotrelay.R;
@@ -16,7 +15,10 @@ import com.example.hotrelay.model.Participant;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Tuiles des appareils de la session : un appui = envoyer un fichier à cet appareil. */
+/**
+ * Tuiles « Envoyer un fichier à » : un appui = envoyer un fichier à cet appareil.
+ * Un appareil est toujours l'icône de téléphone, l'hôte aussi (DESIGN.md).
+ */
 public class DeviceTileAdapter extends RecyclerView.Adapter<DeviceTileAdapter.ViewHolder> {
 
     public interface OnDeviceClick {
@@ -45,21 +47,11 @@ public class DeviceTileAdapter extends RecyclerView.Adapter<DeviceTileAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder h, int position) {
         Participant p = devices.get(position);
+        Context c = h.itemView.getContext();
+        int id = Integer.parseInt(p.getId());
         h.name.setText(p.getName());
-        if (p.isHost()) {
-            h.role.setText(R.string.status_host);
-            h.icon.setImageResource(R.drawable.ic_logo_hotrelay);
-            h.icon.setImageTintList(null);
-            h.icon.setBackgroundResource(R.drawable.bg_dark_hero_card);
-            h.icon.setPadding(0, 0, 0, 0);
-        } else {
-            h.role.setText(h.itemView.getContext().getString(R.string.id_label, Integer.parseInt(p.getId())));
-            h.icon.setImageResource(R.drawable.ic_nav_devices);
-            h.icon.setImageTintList(ContextCompat.getColorStateList(h.itemView.getContext(), R.color.text_primary));
-            h.icon.setBackgroundResource(R.drawable.bg_badge_wifi_square);
-            int pad = (int) (10 * h.itemView.getResources().getDisplayMetrics().density);
-            h.icon.setPadding(pad, pad, pad, pad);
-        }
+        h.role.setText(p.isHost() ? c.getString(R.string.host_with_id, id) : c.getString(R.string.id_label, id));
+        h.itemView.setContentDescription(c.getString(R.string.send_file_to, p.getName()));
         h.itemView.setOnClickListener(v -> onClick.onClick(p));
     }
 
@@ -69,12 +61,10 @@ public class DeviceTileAdapter extends RecyclerView.Adapter<DeviceTileAdapter.Vi
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final ImageView icon;
         final TextView name, role;
 
         ViewHolder(@NonNull View v) {
             super(v);
-            icon = v.findViewById(R.id.ivDeviceIcon);
             name = v.findViewById(R.id.tvDeviceName);
             role = v.findViewById(R.id.tvDeviceRole);
         }

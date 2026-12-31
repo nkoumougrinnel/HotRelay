@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Légende de la grille : en cours (contour clair) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size android:width="14dp" android:height="12dp" />
+    <stroke android:width="2dp" android:color="@color/text_primary" />
+    <corners android:radius="@dimen/radius_small" />
+</shape>

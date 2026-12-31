@@ -1,64 +1,138 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Carte cliquable : icône · titre + sous-titre · flèche -->
-    <style name="HotRelay.ActionCard" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/bg_rounded_card</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:foreground">?attr/selectableItemBackground</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:padding">16dp</item>
-    </style>
+    <!-- ================================================================
+         Les 6 styles de texte de DESIGN.md. Rien en dessous de 12 sp.
+         (L'interligne de DESIGN.md n'est pas repris : Android l'ignore
+         dans un TextAppearance avant l'API 33 ; celui de Roboto en est proche.)
+         ================================================================ -->
 
-    <style name="HotRelay.ActionCardIcon" parent="">
-        <item name="android:layout_width">48dp</item>
-        <item name="android:layout_height">48dp</item>
-        <item name="android:padding">10dp</item>
-        <item name="android:contentDescription">@null</item>
-    </style>
-
-    <style name="HotRelay.ActionCardTexts" parent="">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginStart">14dp</item>
-        <item name="android:orientation">vertical</item>
-    </style>
-
-    <style name="HotRelay.ActionCardTitle" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
+    <!-- Adresse à recopier : IP de l'hôte -->
+    <style name="TextAppearance.HotRelay.Display" parent="">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Titre d'écran, chiffre d'un compteur -->
+    <style name="TextAppearance.HotRelay.Title" parent="">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Nom d'un appareil ou d'un fichier, bouton, titre de section -->
+    <style name="TextAppearance.HotRelay.Strong" parent="">
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
     </style>
 
-    <style name="HotRelay.ActionCardSubtitle" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">2dp</item>
+    <!-- Texte courant, états -->
+    <style name="TextAppearance.HotRelay.Body" parent="">
+        <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="HotRelay.ActionCardArrow" parent="">
+    <!-- Légende, unité, identifiant -->
+    <style name="TextAppearance.HotRelay.Caption" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Adresse IP, port, empreinte, identifiant de transfert -->
+    <style name="TextAppearance.HotRelay.Mono" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- ================================================================
+         Composants
+         ================================================================ -->
+
+    <!-- Bouton principal : un seul par écran, orange, texte on_primary -->
+    <style name="HotRelay.Button" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/control_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.HotRelay.Strong</item>
+        <item name="android:textColor">@color/on_primary</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Danger : ce qui coupe la session (contour rouge, confirmation) -->
+    <style name="HotRelay.Button.Danger">
+        <item name="android:background">@drawable/bg_button_danger</item>
+        <item name="android:textColor">@color/status_red</item>
+    </style>
+
+    <!-- Champ de saisie -->
+    <style name="HotRelay.Field" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/control_height</item>
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:paddingStart">@dimen/space_4</item>
+        <item name="android:paddingEnd">@dimen/space_4</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Carte : surface, contour 1 px, rayon 16, aucune ombre -->
+    <style name="HotRelay.Card" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">@dimen/space_4</item>
+    </style>
+
+    <!-- Carte cliquable : pastille · titre + sous-titre · chevron -->
+    <style name="HotRelay.ActionCard" parent="HotRelay.Card">
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:foreground">@drawable/fg_card_ripple</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- Pastille d'icône 48 × 48, rayon 12 -->
+    <style name="HotRelay.IconChip" parent="">
+        <item name="android:layout_width">@dimen/icon_chip</item>
+        <item name="android:layout_height">@dimen/icon_chip</item>
+        <item name="android:padding">@dimen/space_3</item>
+        <item name="android:background">@drawable/bg_icon_chip</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="tint">@color/text_primary</item>
+    </style>
+
+    <!-- Chevron à droite d'une carte cliquable -->
+    <style name="HotRelay.Chevron" parent="">
         <item name="android:layout_width">20dp</item>
         <item name="android:layout_height">20dp</item>
         <item name="android:contentDescription">@null</item>
-        <item name="android:src">@drawable/ic_arrow_right</item>
-        <item name="tint">@color/text_muted</item>
+        <item name="android:src">@drawable/ic_chevron_right</item>
+        <item name="tint">@color/text_secondary</item>
     </style>
 
-    <!-- Titre de section : « APPAREILS », « TRANSFERTS »… -->
-    <style name="HotRelay.SectionTitle" parent="">
-        <item name="android:layout_width">wrap_content</item>
+    <!-- Nœud du trajet : pastille + nom + détail, 80 de large -->
+    <style name="HotRelay.RouteNode" parent="">
+        <item name="android:layout_width">80dp</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:letterSpacing">0.05</item>
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- Pointillés orange entre deux nœuds du trajet -->
+    <style name="HotRelay.RouteLink" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">4dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:minWidth">16dp</item>
     </style>
 </resources>
