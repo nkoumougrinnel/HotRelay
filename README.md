@@ -14,9 +14,12 @@ Client expéditeur ──UDP──▶ Hôte (relais) ──UDP──▶ Client d
 - Voir en direct la liste des participants connectés.
 - Choisir un fichier et un destinataire, suivre la progression.
 - Transfert fiable sur UDP : blocs numérotés, accusés de réception, retransmissions, vérification SHA-256.
-- Journal local des transferts.
+- Journal local des transferts ; journalisation centralisée optionnelle vers un serveur PC.
 
 Détails : [`docs/specification/FUNCTIONAL_REQUIREMENTS.md`](docs/specification/FUNCTIONAL_REQUIREMENTS.md).
+Journalisation centralisée (serveur PC optionnel) : [`docs/journalisation.md`](docs/journalisation.md).
+Compléments qui priment en cas de contradiction : [`docs/journalisation-ajouts.md`](docs/journalisation-ajouts.md).
+Règles de design (app et serveur) : [`docs/ui/DESIGN.md`](docs/ui/DESIGN.md).
 
 ## Protocole
 
@@ -33,6 +36,7 @@ La spécification complète — format des 14 messages, retransmissions, erreurs
 | Interface | Vues XML, Activities / Fragments, RecyclerView |
 | Réseau | `DatagramSocket` (UDP), aucune bibliothèque externe |
 | Android | `minSdk 26` (Android 8.0) · `compileSdk` / `targetSdk 37` |
+| Serveur (optionnel) | Python 3.11+, FastAPI, PostgreSQL — journalisation (à venir) |
 | IDE | Android Studio |
 
 ## Structure du projet
@@ -46,6 +50,7 @@ app/src/main/java/com/example/hotrelay/
 ├── files/      lecture et enregistrement des fichiers Android
 └── ui/         écrans (Activities, Fragments, adapters)
 docs/           protocole, architecture, spécification
+server/         serveur FastAPI de journalisation (optionnel, à venir)
 ```
 
 Vue d'ensemble : [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md).
