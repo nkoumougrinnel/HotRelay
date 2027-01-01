@@ -30,3 +30,4 @@
     - Vérification d'intégrité du fichier reçu.
 - **Historique :**
     - Journal local des transferts (nom, taille, sens, date, état).
+    - Journalisation centralisée optionnelle vers un serveur PC ([spécification](../journalisation.md)).
