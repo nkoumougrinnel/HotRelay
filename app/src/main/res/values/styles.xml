@@ -80,6 +80,12 @@
     </style>
 
     <!-- Danger : ce qui coupe la session (contour rouge, confirmation) -->
+    <!-- Secondaire : contour gris, action sans conséquence (Tester) -->
+    <style name="HotRelay.Button.Secondary">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
     <style name="HotRelay.Button.Danger">
         <item name="android:background">@drawable/bg_button_danger</item>
         <item name="android:textColor">@color/status_red</item>

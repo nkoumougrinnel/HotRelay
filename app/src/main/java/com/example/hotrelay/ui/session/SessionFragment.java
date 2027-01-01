@@ -21,12 +21,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.hotrelay.R;
 import com.example.hotrelay.files.FileInfo;
+import com.example.hotrelay.logging.JournalClient;
 import com.example.hotrelay.model.Participant;
 import com.example.hotrelay.protocol.Hrp;
 import com.example.hotrelay.session.SessionManager;
 import com.example.hotrelay.transfer.Transfer;
 import com.example.hotrelay.ui.adapter.DeviceTileAdapter;
 import com.example.hotrelay.ui.adapter.TransferAdapter;
+import com.example.hotrelay.ui.journal.JournalCardBinder;
 import com.example.hotrelay.ui.transfers.TransferDetailActivity;
 
 import java.io.IOException;
@@ -38,12 +40,14 @@ import java.util.List;
  * <p>Toucher un appareil ouvre le sélecteur de fichiers d'Android ; le fichier choisi part
  * aussitôt vers cet appareil. Toucher un transfert ouvre son détail.</p>
  */
-public class SessionFragment extends Fragment implements SessionManager.Listener {
+public class SessionFragment extends Fragment implements SessionManager.Listener, JournalClient.Listener {
 
     private SessionManager session;
     private DeviceTileAdapter devices;
     private TransferAdapter transfers;
 
+    private View journalCard;
+    private JournalClient journal;
     private TextView tvTitle, tvSubtitle, tvAddressLabel, tvHostIp, tvHostPort, tvNoDevices, tvNoTransfers, btnLeave;
 
     /** Appareil touché, en attente du choix du fichier. */
@@ -69,6 +73,9 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
         tvHostIp = root.findViewById(R.id.tvHostIp);
         tvHostPort = root.findViewById(R.id.tvHostPort);
         tvNoDevices = root.findViewById(R.id.tvNoDevices);
+        journalCard = root.findViewById(R.id.journalCard);
+        journal = JournalClient.get(requireContext());
+        JournalCardBinder.setup(journalCard);
         tvNoTransfers = root.findViewById(R.id.tvNoTransfers);
         btnLeave = root.findViewById(R.id.btnLeave);
 
@@ -98,11 +105,13 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
     public void onStart() {
         super.onStart();
         session.addListener(this);
+        journal.addListener(this);
     }
 
     @Override
     public void onStop() {
         session.removeListener(this);
+        journal.removeListener(this);
         super.onStop();
     }
 
@@ -111,12 +120,23 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
     // ------------------------------------------------------------------
 
     @Override
+    public void onJournalChanged(JournalClient j) {
+        if (getView() != null && session.getRole() == SessionManager.Role.HOST) {
+            JournalCardBinder.bind(journalCard, j, true);
+        }
+    }
+
+    @Override
     public void onSessionChanged(SessionManager s) {
         if (getView() == null || s.getStatus() != SessionManager.Status.CONNECTED) return;
         boolean host = s.getRole() == SessionManager.Role.HOST;
         int count = s.getParticipants().size();
 
         String devicesText = getResources().getQuantityString(R.plurals.devices_count, count, count);
+
+        // Carte « Journal » : l'hôte seul journalise, les clients ne la voient pas
+        journalCard.setVisibility(host ? View.VISIBLE : View.GONE);
+        if (host) JournalCardBinder.bind(journalCard, journal, true);
 
         if (host) {
             // Hôte : l'adresse à recopier sur les autres téléphones, en grand

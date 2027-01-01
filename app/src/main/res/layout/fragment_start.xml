@@ -217,7 +217,14 @@
             style="@style/HotRelay.Link"
             android:text="@string/create_on_wifi" />
 
-        <!-- Plus tard (journalisation) : carte « Journal » ici -->
+        <!-- Carte « Journal » : point d'accès ou Wi-Fi (tout futur hôte), jamais sans réseau -->
+        <include
+            android:id="@+id/journalCard"
+            layout="@layout/view_journal_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_5"
+            android:visibility="gone" />
 
         <Space
             android:layout_width="match_parent"

@@ -70,6 +70,7 @@
     <string name="confirm_stop_host">Tous les appareils seront déconnectés et les transferts en cours interrompus.</string>
     <string name="confirm_leave">Les transferts en cours seront interrompus.</string>
     <string name="session_ended">Session terminée : %1$s</string>
+    <string name="stop_requested_reason">arrêt demandé</string>
     <string name="hotspot_off_reason">point d\'accès coupé</string>
     <string name="wifi_off_reason">Wi-Fi coupé</string>
 
@@ -137,4 +138,36 @@
     <string name="notif_sent_text">%1$s vers %2$s</string>
     <string name="notif_received_text">%1$s de %2$s, dans Téléchargements/HotRelay</string>
     <string name="notif_failed_text">%1$s : %2$s</string>
+
+    <!-- Journal : carte (app-2, app-2b, app-4b) -->
+    <string name="journal_add">Ajouter un serveur</string>
+    <string name="journal_optional">Journal facultatif</string>
+    <string name="journal_ready">Journal prêt</string>
+    <string name="journal_up_to_date">Journal à jour</string>
+    <string name="journal_disabled">Journal désactivé</string>
+    <string name="journal_stopped">Journal arrêté</string>
+    <string name="journal_stopped_text">Clé refusée par le serveur. Touchez pour la corriger.</string>
+    <plurals name="journal_pending">
+        <item quantity="one">%d événement en attente</item>
+        <item quantity="other">%d événements en attente</item>
+    </plurals>
+    <string name="journal_pending_text">Serveur injoignable. Les transferts continuent.</string>
+
+    <!-- Journal : réglage (app-3) -->
+    <string name="journal_settings_title">Journalisation serveur</string>
+    <string name="journal_enabled_title">Envoyer le journal</string>
+    <string name="journal_enabled_text">L\'hôte note les sessions et les transferts sur le PC. Aucun fichier n\'est envoyé.</string>
+    <string name="journal_url_label">Adresse du serveur, affichée sur le PC</string>
+    <string name="journal_url_hint">http://192.168.x.x:8080</string>
+    <string name="journal_key_label">Clé, si le serveur en demande une</string>
+    <string name="journal_test">Tester</string>
+    <string name="journal_testing">Test en cours…</string>
+    <string name="journal_test_ok">Le serveur répond.</string>
+    <string name="journal_test_db_down">Le serveur répond, mais sa base de données est arrêtée.</string>
+    <string name="journal_test_no_answer">Pas de réponse. Vérifiez l\'adresse, et que le PC est sur le même réseau que ce téléphone.</string>
+    <string name="journal_test_unexpected">Réponse inattendue (code %1$d). Est-ce bien le serveur HotRelay ?</string>
+    <string name="journal_url_invalid" tools:ignore="Typos">Adresse invalide. Exemple : http://192.168.43.112:8080</string>
+    <string name="journal_note_network">Le PC doit être connecté au Wi-Fi de ce téléphone, ou au même Wi-Fi que lui.</string>
+    <string name="journal_note_offline">Si le serveur est coupé, les transferts continuent et le journal part plus tard.</string>
+    <string name="journal_save">Enregistrer</string>
 </resources>
