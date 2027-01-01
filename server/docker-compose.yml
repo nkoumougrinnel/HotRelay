@@ -1,0 +1,23 @@
+name: hotrelay
+# Base PostgreSQL de démonstration. Lancement : docker compose up -d db
+# Le port n'est ouvert que sur ce PC (127.0.0.1) : les téléphones parlent au serveur, pas à la base.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hotrelay
+      POSTGRES_PASSWORD: hotrelay   # mot de passe de démo : le changer si le serveur est conservé
+      POSTGRES_DB: hotrelay
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - hotrelay-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotrelay"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  hotrelay-db:

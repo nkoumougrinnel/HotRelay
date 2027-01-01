@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{# Accueil (serveur-1) : l'adresse à saisir sur le téléphone hôte et les sessions enregistrées #}
+{% block server_state %}
+{% if db_ok %}<span class="server-state">Serveur actif, base connectée</span>
+{% else %}<span class="server-state is-down">Serveur actif, base injoignable</span>{% endif %}
+{% endblock %}
+{% block main %}
+<main class="home">
+  <div class="home-top">
+    <div class="home-address">
+      <h1 class="h1">Aucune session en cours</h1>
+      <p class="muted label">Adresse à saisir sur le téléphone hôte</p>
+      {% if addresses %}
+      <p class="big-url">http://<wbr>{{ addresses[0] }}<span>:{{ port }}</span></p>
+      {% if addresses|length > 1 %}
+      <p class="other-urls">Autres adresses de ce PC : {{ addresses[1:]|join(", ") }}</p>
+      {% endif %}
+      {% else %}
+      <p class="big-url">Aucun réseau</p>
+      {% endif %}
+      <p class="muted home-note">Cette adresse peut changer dès que le PC rejoint un autre hotspot. Vérifiez-la à chaque nouveau relais.</p>
+    </div>
+    <div class="steps-col">
+      <div class="hr-card steps">
+        <div class="step"><span class="step-num">1</span><div><p class="h2">Connecter ce PC au Wi-Fi du téléphone hôte</p><p class="muted">Le hotspot est sur le téléphone, jamais sur le PC.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><p class="h2">Ouvrir la journalisation dans HotRelay</p><p class="muted">Sur le téléphone hôte, toucher la carte « Journal ».</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><p class="h2">Saisir l'adresse, puis « Tester »</p><p class="muted">La session apparaît ici dès que le relais démarre.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="block">
+    <h2 class="h2">Sessions enregistrées</h2>
+    {% if not db_ok %}
+    <div class="hr-card empty muted">La base de données ne répond pas. Lancez-la avec « docker compose up -d db ».</div>
+    {% elif not cards %}
+    <div class="hr-card empty muted">Aucune session pour l'instant.</div>
+    {% else %}
+    <div class="cards">
+      {% for c in cards %}
+      <a class="hr-card session-card" href="/sessions/{{ c.s.id }}">
+        <div class="row-top">
+          <p class="h2">{{ d.day_name(d.local(c.s.started_at).date(), ref) }}, {{ d.session_hours(c.s) }}</p>
+          {{ icon.session_status(c.status) }}
+        </div>
+        <p class="muted">Relais : {{ d.relay(c.s) }}</p>
+        <p class="muted">{{ d.plural(c.participants, "participant") }}, {{ d.plural(c.transfers, "transfert") }}</p>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

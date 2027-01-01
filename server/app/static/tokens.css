@@ -1,0 +1,42 @@
+/* HotRelay : variables et polices. Mêmes noms que colors.xml. */
+@font-face{font-family:"Roboto";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/roboto-latin-ext-400-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Roboto";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/roboto-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"Roboto";font-weight:500;font-style:normal;font-display:swap;src:url("fonts/roboto-latin-ext-500-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Roboto";font-weight:500;font-style:normal;font-display:swap;src:url("fonts/roboto-latin-500-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"Roboto";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/roboto-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Roboto";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/roboto-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:"Roboto Mono";font-weight:500;font-style:normal;font-display:swap;src:url("fonts/roboto-mono-latin-500-normal.woff2") format("woff2")}
+:root{
+  color-scheme: dark;
+  --background: #0b1220;
+  --surface: #1e293b;
+  --surface_high: #273449;
+  --card_stroke: #334155;
+  --control_stroke: #6b7c93;
+  --primary: #ff7a2f;
+  --on_primary: #0b1220;
+  --primary_container: #3b1d10;
+  --text_primary: #f8fafc;
+  --text_secondary: #94a3b8;
+  --status_green: #4ade80;
+  --status_green_bg: #14532d;
+  --status_red: #f87171;
+  --status_red_bg: #45191e;
+  --space_1: 4px;
+  --space_2: 8px;
+  --space_3: 12px;
+  --space_4: 16px;
+  --space_5: 24px;
+  --radius_small: 4px;
+  --radius_control: 12px;
+  --radius_card: 16px;
+  --font-sans: Roboto, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+}
+body{margin:0;background:var(--background);color:var(--text_primary);font:400 14px/20px var(--font-sans)}
+.text-display{font:700 30px/36px var(--font-sans)}
+.text-title{font:700 22px/28px var(--font-sans)}
+.text-strong{font:700 16px/24px var(--font-sans)}
+.text-body{font:400 14px/20px var(--font-sans)}
+.text-caption{font:400 12px/16px var(--font-sans)}
+.text-mono{font:500 14px/20px var(--font-mono)}

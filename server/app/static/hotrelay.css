@@ -1,0 +1,35 @@
+/* HotRelay — composants du serveur. À charger après tokens.css. */
+*{box-sizing:border-box}
+.hr{font:400 14px/20px var(--font-sans);color:var(--text_primary)}
+.hr p{margin:0}
+.hr-sub{color:var(--text_secondary);font-size:12px;line-height:16px}
+.hr-strong{font-weight:700;font-size:16px;line-height:24px}
+.hr-mono{font-family:var(--font-mono)}
+.hr-card{background:var(--surface);border:1px solid var(--card_stroke);border-radius:var(--radius_card);padding:var(--space_4)}
+.hr-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--radius_control);border:1.5px solid transparent;font:700 16px/24px var(--font-sans);cursor:pointer}
+.hr-btn:focus-visible{outline:2px solid var(--text_primary);outline-offset:2px}
+.hr-btn-primary{background:var(--primary);color:var(--on_primary)}
+.hr-btn-secondary{background:transparent;border-color:var(--control_stroke);color:var(--text_primary)}
+.hr-btn-danger{background:transparent;border-color:var(--status_red);color:var(--status_red)}
+.hr-btn:disabled{background:var(--surface_high);color:var(--text_secondary);cursor:default}
+.hr-status{display:inline-flex;align-items:center;gap:var(--space_2);font-weight:500}
+.hr-status svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}
+.hr-live{display:inline-flex;align-items:center;gap:var(--space_2);font-weight:500;color:var(--status_green)}
+.hr-live::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.is-active{color:var(--primary)}.is-done{color:var(--status_green)}.is-failed{color:var(--status_red)}.is-cancelled{color:var(--text_secondary)}
+.hr-badge{width:48px;height:48px;border-radius:var(--radius_control);background:var(--surface_high);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hr-badge svg{width:24px;height:24px;fill:var(--text_primary)}
+.hr-route{display:flex;align-items:flex-start}
+.hr-node{width:96px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space_1)}
+.hr-link{flex:1;min-width:24px;margin-top:22px;border-top:4px dotted var(--primary)}
+.hr-link.is-cut{border-color:var(--control_stroke)}
+.hr-packets{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+.hr-packets i{height:12px;border-radius:var(--radius_small);border:1.5px solid var(--control_stroke)}
+.hr-packets .ok{background:var(--status_green);border-color:var(--status_green)}
+.hr-packets .re{background:var(--primary);border-color:var(--primary);display:flex;align-items:center;justify-content:center}
+.hr-packets .re::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--on_primary)}
+.hr-packets .now{border-color:var(--text_primary);border-width:2px}
+.hr-row{display:flex;align-items:center;gap:var(--space_3)}
+.hr-grow{flex:1;min-width:0}
+.hr-progress{height:8px;border-radius:var(--radius_small);background:var(--surface_high);overflow:hidden}
+.hr-progress>b{display:block;height:100%;background:var(--primary)}

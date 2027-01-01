@@ -1,0 +1,35 @@
+{# Icônes des maquettes (Material Symbols + logo HotRelay). Décoratives : aria-hidden. #}
+{% macro logo() -%}
+<svg viewBox="32 41 56 56" aria-hidden="true"><g fill="none" stroke="#FF7A2F" stroke-width="5" stroke-linecap="round"><path d="M38 58A26 26 0 0 1 82 58"/><path d="M48 64A14 14 0 0 1 72 64"/></g><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M60 68L42 90"/><path d="M60 68L78 90"/></g><circle cx="60" cy="68" r="5" fill="#FF7A2F"/><circle cx="42" cy="90" r="5" fill="#FFFFFF"/><circle cx="78" cy="90" r="5" fill="#FFFFFF"/></svg>
+{%- endmacro %}
+
+{% macro relay(cls) -%}
+<svg class="{{ cls }}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="24" fill="#0B1220"/><g fill="none" stroke="#FF7A2F" stroke-width="5" stroke-linecap="round"><path d="M38 58A26 26 0 0 1 82 58"/><path d="M48 64A14 14 0 0 1 72 64"/></g><g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M60 68L42 90"/><path d="M60 68L78 90"/></g><circle cx="60" cy="68" r="5" fill="#FF7A2F"/><circle cx="42" cy="90" r="5" fill="#FFFFFF"/><circle cx="78" cy="90" r="5" fill="#FFFFFF"/></svg>
+{%- endmacro %}
+
+{% macro phone() -%}
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z" fill="#F8FAFC"/></svg>
+{%- endmacro %}
+
+{% macro back() -%}
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" fill="#F8FAFC"/></svg>
+{%- endmacro %}
+
+{# Icône d'un statut de transfert, couleur héritée du texte (currentColor) #}
+{% macro status(name) -%}
+<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+{%- if name == "check" %}<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+{%- elif name == "error" %}<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+{%- elif name == "remove" %}<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11H7v-2h10v2z"/>
+{%- elif name == "send" %}<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+{%- elif name == "sync" %}<path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
+{%- else %}<path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{# Statut d'une session : En cours (pastille verte), Terminée, Interrompue (orange) #}
+{% macro session_status(status) -%}
+{%- if status == "ACTIVE" %}<span class="s-status is-live">En cours</span>
+{%- elif status == "ENDED" %}<span class="s-status">Terminée</span>
+{%- else %}<span class="s-status is-interrupted">Interrompue</span>{% endif %}
+{%- endmacro %}

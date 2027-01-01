@@ -1,0 +1,106 @@
+/* HotRelay Journal : mise en page des pages du serveur (mesures des maquettes serveur-*).
+   À charger après tokens.css et hotrelay.css. Aucune ressource externe. */
+a{color:var(--primary)}a:hover{color:#ff9a5f}
+h1,h2,p{margin:0}
+.page{min-height:100vh;display:flex;flex-direction:column}
+
+/* En-tête */
+.top{padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 260px;text-decoration:none;color:var(--text_primary)}
+.brand svg{width:36px;height:36px;flex-shrink:0;display:block}
+.brand-name{font-size:22px;line-height:28px;font-weight:700}
+.brand-name span{color:var(--primary)}
+.brand-sub{font-size:16px;line-height:24px;color:var(--text_secondary);padding-top:3px}
+.top-right{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.server-state{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:var(--status_green)}
+.server-state::before{content:"";width:10px;height:10px;border-radius:5px;background:currentColor}
+.server-state.is-down{color:var(--status_red)}
+.top-address{font:500 14px/20px var(--font-mono);color:var(--text_secondary)}
+
+/* Textes */
+.h1{font-size:22px;line-height:28px;font-weight:700}
+.h2{font-size:16px;line-height:24px;font-weight:700}
+.muted{color:var(--text_secondary)}
+.small{font-size:12px;line-height:16px}
+.mono{font-family:var(--font-mono);font-weight:500}
+.strong{font-weight:700}
+
+/* Accueil (serveur-1) */
+.home{box-sizing:border-box;width:100%;max-width:1040px;margin:0 auto;padding:48px 24px;display:flex;flex-direction:column;gap:48px}
+.home-top{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.home-address{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.home-address .label{margin-top:12px}
+.big-url{font-family:var(--font-mono);font-weight:500;font-size:clamp(22px,3.2vw,38px);line-height:1.25;overflow-wrap:anywhere}
+.big-url span{color:var(--primary)}
+.other-urls{font:500 14px/20px var(--font-mono);color:var(--text_secondary)}
+.home-note{margin-top:12px;max-width:420px}
+.steps-col{flex:1 1 360px;min-width:0}
+.steps{display:flex;flex-direction:column;gap:24px;padding:24px}
+.step{display:flex;align-items:flex-start;gap:16px}
+.step-num{width:32px;height:32px;border-radius:12px;background:var(--surface_high);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.cards{display:flex;flex-wrap:wrap;gap:12px}
+.session-card{text-decoration:none;color:inherit;flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.session-card:hover{border-color:var(--control_stroke)}
+.empty{padding:24px;text-align:center}
+
+/* Statut d'une session */
+.s-status{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--text_secondary);white-space:nowrap}
+.s-status.is-live{color:var(--status_green)}
+.s-status.is-live::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.s-status.is-interrupted{color:var(--primary)}
+.row-top{display:flex;align-items:center;gap:8px}
+.row-top>:first-child{flex:1;min-width:0}
+
+/* Session (serveur-2, serveur-4) */
+.layout{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:32px}
+.side{flex:1 1 260px;display:flex;flex-direction:column;gap:4px}
+.side-day{font-size:12px;line-height:16px;font-weight:500;color:var(--text_secondary);padding:8px 12px 0}
+.side-item{text-decoration:none;color:inherit;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.side-item:hover{background:var(--surface)}
+.side-item[aria-current="page"]{background:var(--surface_high)}
+.content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.block{display:flex;flex-direction:column;gap:8px}
+.title-block{display:flex;flex-direction:column;gap:4px}
+.people{display:flex;flex-wrap:wrap;gap:16px}
+.person{display:flex;align-items:center;gap:12px;flex:1 1 150px;min-width:0}
+.person p{overflow-wrap:anywhere}
+.chip{width:40px;height:40px;border-radius:12px;background:var(--surface_high);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chip svg{width:24px;height:24px}
+.relay-chip{width:40px;height:40px;flex-shrink:0;display:block}
+
+/* Tableau des transferts */
+.table-wrap{overflow-x:auto}
+.t{width:100%;min-width:860px;background:var(--surface);border:1px solid var(--card_stroke);border-radius:16px;border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:12px 16px;vertical-align:top;text-align:left;border-bottom:1px solid var(--card_stroke);font-weight:400}
+.t thead th{font-size:12px;font-weight:500;color:var(--text_secondary)}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t .file{font-weight:700;color:var(--text_primary);overflow-wrap:anywhere}
+.t-state{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.t-state svg,.big-state svg{width:20px;height:20px;flex-shrink:0}
+.t .hr-progress{margin-top:8px}
+
+/* Détail d'un transfert (serveur-3) */
+.detail{box-sizing:border-box;width:100%;max-width:1040px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:24px}
+.back{align-self:flex-start;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--text_primary)}
+.back svg{width:24px;height:24px}
+.detail-head{display:flex;align-items:center;gap:12px}
+.detail-head>:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.detail-head h1{overflow-wrap:anywhere}
+.big-state{display:inline-flex;align-items:center;gap:6px;font-size:16px;line-height:20px;font-weight:500}
+.card-pad{padding:24px}
+.route{max-width:640px;margin:0 auto;display:flex;align-items:flex-start}
+.node{width:80px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.node p{overflow-wrap:anywhere}
+.node .name{margin-top:4px}
+.node-chip{width:48px;height:48px;border-radius:12px;background:var(--surface_high);display:flex;align-items:center;justify-content:center}
+.node-chip svg{width:24px;height:24px}
+.node-relay{width:48px;height:48px;display:block}
+.link{flex:1;min-width:16px;margin-top:22px;border-top:4px dotted var(--primary)}
+.link.is-cut{border-color:var(--control_stroke)}
+.sha-head{display:flex;align-items:center;gap:8px}
+.sha-head span{display:flex}
+.sha-head svg{width:24px;height:24px;flex-shrink:0}
+.sha{font:500 14px/20px var(--font-mono);overflow-wrap:anywhere;margin-top:8px}
+.metrics{display:flex;flex-wrap:wrap;gap:20px 24px}
+.metric{flex:1 1 200px;min-width:0}
+.metric .value{font-size:22px;line-height:28px;font-weight:700}
