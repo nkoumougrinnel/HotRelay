@@ -61,7 +61,6 @@ public final class SessionManager {
 
     private static final String PREFS = "hotrelay";
     private static final String KEY_NAME = "device_name";
-    private static final String KEY_AUTO = "auto_start";
     /** Hôte : vérification que le hotspot est toujours activé. */
     private static final long HOTSPOT_CHECK_MS = 3000;
 
@@ -119,15 +118,6 @@ public final class SessionManager {
 
     public void setDeviceName(String name) {
         prefs().edit().putString(KEY_NAME, name == null ? "" : name.trim()).apply();
-    }
-
-    /** Mode automatique : démarrer le relais / rejoindre la session dès l'ouverture. */
-    public boolean isAutoStart() {
-        return prefs().getBoolean(KEY_AUTO, false);
-    }
-
-    public void setAutoStart(boolean auto) {
-        prefs().edit().putBoolean(KEY_AUTO, auto).apply();
     }
 
     private SharedPreferences prefs() {

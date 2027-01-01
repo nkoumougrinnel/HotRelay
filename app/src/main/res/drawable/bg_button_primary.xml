@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bouton principal : orange, rayon 12 -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33FFFFFF">
+    android:color="#330B1220">
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/primary" />
-            <corners android:radius="14dp" />
-        </shape>
+        <selector>
+            <item android:state_enabled="false">
+                <shape>
+                    <solid android:color="@color/surface_high" />
+                    <corners android:radius="@dimen/radius_control" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <solid android:color="@color/primary" />
+                    <corners android:radius="@dimen/radius_control" />
+                </shape>
+            </item>
+        </selector>
     </item>
 </ripple>

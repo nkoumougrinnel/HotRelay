@@ -1,50 +1,60 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">HotRelay</string>
     <string name="back">Retour</string>
-    <string name="options">Options</string>
-    <string name="footer_local_notice">Réseau local uniquement • aucun cloud • aucune donnée mobile</string>
+    <string name="footer_local_notice">Réseau local uniquement. Aucun cloud, aucune donnée mobile.</string>
 
-    <!-- Accueil dynamique (écrans 1 et 2) -->
-    <string name="state_none_title">Vous n\'êtes sur aucun réseau HotRelay</string>
-    <string name="state_none_text">Un téléphone partage son point d\'accès, les autres s\'y connectent en Wi-Fi. L\'écran change tout seul dès que le réseau est prêt.</string>
+    <!-- Accueil (app-1, app-2) -->
+    <string name="state_none_title">Aucun réseau HotRelay</string>
+    <string name="state_none_text">Un téléphone partage son point d\'accès, les autres le rejoignent en Wi-Fi. Cet écran change dès que le réseau est prêt.</string>
     <string name="guide_share_title">Je partage</string>
     <string name="guide_share_text">Activer mon point d\'accès</string>
     <string name="guide_join_title">Je rejoins un ami</string>
-    <string name="guide_join_text">Me connecter à son hotspot en Wi-Fi</string>
-    <string name="state_hotspot_title">📡 Votre point d\'accès est activé</string>
-    <string name="state_hotspot_text">Vous serez l\'hôte : les autres téléphones se connectent à votre hotspot et leurs fichiers passent par ce téléphone (%1$s).</string>
-    <string name="state_wifi_title">📶 Connecté à un Wi-Fi</string>
-    <string name="state_wifi_text">Hôte probable : %1$s</string>
-    <string name="state_wifi_no_gateway">Adresse de l\'hôte introuvable sur ce Wi-Fi.</string>
+    <string name="guide_join_text">Me connecter à son Wi-Fi</string>
+    <string name="state_hotspot_title">Votre point d\'accès est activé</string>
+    <string name="state_hotspot_text">Vous serez l\'hôte : les fichiers des autres téléphones passeront par celui-ci.</string>
+    <string name="state_wifi_title">Vous êtes sur le Wi-Fi d\'un hôte</string>
+    <string name="state_wifi_text">Vos fichiers passeront par le téléphone qui partage ce Wi-Fi.</string>
+    <string name="state_wifi_no_gateway">L\'adresse de l\'hôte est introuvable sur ce Wi-Fi.</string>
     <string name="start_relay">Démarrer le relais</string>
     <string name="join_session">Rejoindre la session</string>
     <string name="searching_session">Recherche de la session…</string>
     <string name="retry">Réessayer</string>
     <string name="start_error">Impossible de démarrer : %1$s</string>
-    <string name="your_name_label">Mon nom (visible par les autres)</string>
-    <string name="auto_start">Démarrer / rejoindre automatiquement</string>
-    <string name="auto_on_hint">Mode automatique activé : le relais démarre ou la session est rejointe dès l\'ouverture (menu ⋮).</string>
+    <string name="your_name_label">Mon nom, visible par les autres</string>
 
-    <!-- Session (écran 3) -->
+    <!-- Trajet -->
+    <string name="route_friend">Ami</string>
+    <string name="route_sends">envoie</string>
+    <string name="route_receives">reçoit</string>
+    <string name="route_this_phone">ce téléphone</string>
+    <string name="you">Vous</string>
+    <string name="you_host">Vous, hôte</string>
+    <string name="host">Hôte</string>
+    <string name="host_with_id">Hôte, ID %1$d</string>
+    <string name="id_label">ID %1$d</string>
+
+    <!-- Session (app-4a) -->
     <string name="session_title_host">Vous êtes l\'hôte</string>
-    <string name="session_title_client">Session de %1$s</string>
+    <string name="session_subtitle_host">%1$s, relais actif</string>
+    <string name="session_title_client">Vous êtes connecté</string>
+    <string name="session_subtitle_client">%1$s, vous êtes %2$s (ID %3$d)</string>
     <plurals name="devices_count">
         <item quantity="one">%d appareil</item>
         <item quantity="other">%d appareils</item>
     </plurals>
-    <string name="guest_address_label">Adresse de l\'hôte</string>
+    <string name="live_online">En ligne</string>
+    <string name="address_to_give">Adresse à donner aux autres</string>
+    <string name="relay_label">Relais : %1$s</string>
     <string name="udp_port_label">port UDP %1$d</string>
-    <string name="host_ip_unknown">IP introuvable</string>
-    <string name="devices_section">APPAREILS · TOUCHER POUR ENVOYER UN FICHIER</string>
-    <string name="waiting_devices">En attente d\'appareils… Ils se connectent à votre hotspot puis ouvrent HotRelay.</string>
-    <string name="me_label">Vous : %1$s (ID %2$d)</string>
-    <string name="transfers_section">TRANSFERTS</string>
+    <string name="host_ip_unknown">Adresse introuvable</string>
+    <string name="devices_section">Envoyer un fichier à</string>
+    <string name="send_file_to">Envoyer un fichier à %1$s</string>
+    <string name="waiting_devices">En attente d\'appareils. Ils se connectent à votre point d\'accès, puis ouvrent HotRelay.</string>
+    <string name="transfers_section">Mes transferts</string>
     <string name="no_transfers_hint">Touchez un appareil pour lui envoyer un fichier.</string>
-    <string name="status_host">Hôte</string>
-    <string name="id_label">ID %1$d</string>
     <string name="sending_to">« %1$s » part vers %2$s</string>
     <string name="file_unreadable">Impossible de lire ce fichier : %1$s</string>
-    <string name="send_failed_no_session">Envoi impossible : pas de session connectée</string>
+    <string name="send_failed_no_session">Envoi impossible : vous n\'êtes plus dans une session.</string>
     <string name="stop_relay">Arrêter le relais</string>
     <string name="leave_session">Quitter la session</string>
     <string name="confirm_stop_host">Tous les appareils seront déconnectés et les transferts en cours interrompus.</string>
@@ -52,63 +62,68 @@
     <string name="session_ended">Session terminée : %1$s</string>
     <string name="hotspot_off_reason">point d\'accès coupé</string>
 
-    <!-- Lignes de transfert -->
-    <string name="item_sent_to">Envoyé à %1$s • %2$s</string>
-    <string name="item_received_from">Reçu de %1$s • %2$s</string>
-    <string name="item_in_progress">%1$d %% • via l\'hôte</string>
-    <string name="item_waiting">En attente…</string>
-    <string name="item_verifying">Vérification…</string>
-    <string name="item_done_out">Transfert réussi</string>
-    <string name="item_done_in">Reçu • Terminé</string>
-    <string name="item_failed">Échec • %1$s</string>
-    <string name="item_cancelled">Annulé</string>
+    <!-- Statut d'un transfert : mêmes mots que sur le serveur (DESIGN.md) -->
+    <string name="status_waiting">En attente</string>
+    <string name="status_sending">En cours, %1$d %%</string>
+    <string name="status_verifying">Vérification</string>
+    <string name="status_completed">Réussi</string>
+    <string name="status_failed">Échec : %1$s</string>
+    <string name="status_failed_short">Échec</string>
+    <string name="status_cancelled">Annulé</string>
+    <string name="item_sent_to">Envoyé à %1$s, %2$s</string>
+    <string name="item_received_from">Reçu de %1$s, %2$s</string>
 
-    <!-- Détail d'un transfert (écran 4) -->
-    <string name="detail_sending">ENVOI EN COURS</string>
-    <string name="detail_receiving">RÉCEPTION EN COURS</string>
-    <string name="detail_sent">ENVOI TERMINÉ</string>
-    <string name="detail_received">RÉCEPTION TERMINÉE</string>
-    <string name="detail_failed">TRANSFERT ÉCHOUÉ</string>
-    <string name="detail_cancelled">TRANSFERT ANNULÉ</string>
-    <string name="you">Vous</string>
-    <string name="you_host">Vous (hôte)</string>
-    <string name="host">Hôte</string>
+    <!-- Détail d'un transfert (app-5) -->
+    <string name="detail_sending">Envoi en cours</string>
+    <string name="detail_receiving">Réception en cours</string>
+    <string name="detail_sent">Envoi réussi</string>
+    <string name="detail_received">Réception réussie</string>
+    <string name="detail_failed">Transfert échoué</string>
+    <string name="detail_cancelled">Transfert annulé</string>
+    <string name="percent">%1$d %%</string>
+    <string name="blocks_ratio">%1$d / %2$d</string>
+    <string name="speed_value">%1$s/s</string>
     <string name="bytes_progress">%1$s sur %2$s</string>
-    <string name="bytes_progress_eta">%1$s sur %2$s • environ %3$s restante(s)</string>
-    <string name="transfer_waiting">En attente du destinataire…</string>
-    <string name="transfer_verifying">Vérification SHA-256…</string>
-    <string name="transfer_done">Terminé ✓ fichier vérifié</string>
-    <string name="transfer_failed">Échec : %1$s</string>
-    <string name="transfer_cancelled">Annulé</string>
-    <string name="metric_blocks_sent">Paquets confirmés</string>
-    <string name="metric_blocks_received">Paquets reçus</string>
-    <string name="metric_take_sent">TAKE envoyés</string>
-    <string name="metric_take_received">TAKE reçus</string>
-    <string name="metric_retries">Retransmissions</string>
-    <string name="metric_duplicates">Doublons reçus</string>
+    <string name="bytes_progress_eta">%1$s sur %2$s, encore %3$s environ</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="duration_minutes">%1$d min %2$d s</string>
+    <string name="metric_blocks_sent">Blocs confirmés</string>
+    <string name="metric_blocks_received">Blocs reçus</string>
+    <string name="metric_packets_sent">Paquets envoyés</string>
+    <string name="metric_packets_received">Paquets reçus</string>
+    <string name="metric_retries">Renvois</string>
+    <string name="metric_duplicates">Doublons</string>
     <string name="metric_speed">Débit</string>
-    <string name="grid_title">PAQUETS · %1$d BLOCS</string>
-    <string name="grid_title_grouped">PAQUETS · %1$d BLOCS (1 case ≈ %2$d blocs)</string>
-    <string name="grid_legend_out">🟩 NICE reçu     🟧 Retransmis     🟦 Envoyé, en attente\n⬜ À envoyer</string>
-    <string name="grid_legend_in">🟩 Reçu et écrit     🟧 Reçu en double     🟦 En cours\n⬜ À recevoir</string>
+    <string name="grid_title_single">Paquets, 1 case par bloc</string>
+    <string name="grid_title_grouped" tools:ignore="PluralsCandidate">Paquets, 1 case pour %1$d blocs</string>
+    <string name="grid_description" tools:ignore="PluralsCandidate">%1$d cases confirmées sur %2$d</string>
+    <string name="legend_done">Confirmé</string>
+    <string name="legend_retried">Renvoyé</string>
+    <string name="legend_current">En cours</string>
+    <string name="legend_pending_out">À envoyer</string>
+    <string name="legend_written">Reçu</string>
+    <string name="legend_duplicate">Reçu en double</string>
+    <string name="legend_pending_in">À recevoir</string>
     <string name="cancel_send">Annuler l\'envoi</string>
+    <string name="confirm_cancel_send">Le destinataire supprimera le fichier partiel.</string>
+    <string name="keep_sending">Continuer</string>
 
     <!-- Réception : messages courts -->
     <string name="receiving_file">Réception de « %1$s » de %2$s…</string>
-    <string name="received_file">Reçu de %1$s : %2$s (Téléchargements/HotRelay)</string>
-    <string name="receive_failed">Réception de %1$s échouée : %2$s</string>
+    <string name="received_file">Reçu de %1$s : %2$s, dans Téléchargements/HotRelay</string>
+    <string name="receive_failed">Réception de %1$s : %2$s</string>
 
     <!-- Notifications -->
     <string name="service_channel">Session active</string>
-    <string name="service_title">HotRelay · session active</string>
+    <string name="service_title">HotRelay, session active</string>
     <string name="service_joining">Recherche de la session…</string>
-    <string name="service_host">Hôte · %1$d participant(s)</string>
-    <string name="service_client">Session de %1$s · %2$d participant(s)</string>
+    <string name="service_host" tools:ignore="PluralsCandidate">Hôte, %1$d participant(s)</string>
+    <string name="service_client" tools:ignore="PluralsCandidate">Connecté à %1$s, %2$d participant(s)</string>
     <string name="notif_channel">Transferts</string>
     <string name="notif_sent_title">Fichier envoyé</string>
     <string name="notif_received_title">Fichier reçu</string>
     <string name="notif_failed_title">Transfert échoué</string>
-    <string name="notif_sent_text">%1$s → %2$s</string>
-    <string name="notif_received_text">%1$s de %2$s (Téléchargements/HotRelay)</string>
+    <string name="notif_sent_text">%1$s vers %2$s</string>
+    <string name="notif_received_text">%1$s de %2$s, dans Téléchargements/HotRelay</string>
     <string name="notif_failed_text">%1$s : %2$s</string>
 </resources>

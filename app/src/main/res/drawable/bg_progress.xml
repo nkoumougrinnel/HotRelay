@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barre de progression : piste surface_high, avancée orange, 8 de haut, bouts arrondis -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <solid android:color="@color/surface_high" />
+            <corners android:radius="@dimen/radius_small" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape>
+                <solid android:color="@color/primary" />
+                <corners android:radius="@dimen/radius_small" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

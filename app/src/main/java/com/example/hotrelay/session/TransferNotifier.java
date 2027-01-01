@@ -29,12 +29,10 @@ final class TransferNotifier {
 
     TransferNotifier(Context app) {
         this.app = app;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL,
-                    app.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT);
-            NotificationManager nm = app.getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(ch);
-        }
+        NotificationChannel ch = new NotificationChannel(CHANNEL,
+                app.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationManager nm = app.getSystemService(NotificationManager.class);
+        if (nm != null) nm.createNotificationChannel(ch);
     }
 
     void onFinished(Transfer t, String peerName) {

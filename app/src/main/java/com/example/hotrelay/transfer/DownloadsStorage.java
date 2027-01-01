@@ -9,6 +9,8 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Log;
 
+import androidx.annotation.RequiresApi;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -40,6 +42,7 @@ public final class DownloadsStorage implements FileStorage {
 
     // ---- Android 10+ ----
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private Output createMediaStore(String fileName) throws IOException {
         ContentResolver cr = context.getContentResolver();
         ContentValues v = new ContentValues();

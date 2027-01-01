@@ -44,8 +44,7 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
     private DeviceTileAdapter devices;
     private TransferAdapter transfers;
 
-    private TextView tvTitle, tvSubtitle, tvHostIp, tvHostPort, tvNoDevices, tvMe, tvNoTransfers, tvLeave;
-    private View hostIpBlock;
+    private TextView tvTitle, tvSubtitle, tvAddressLabel, tvHostIp, tvHostPort, tvNoDevices, tvNoTransfers, btnLeave;
 
     /** Appareil touché, en attente du choix du fichier. */
     private int recipientId = -1;
@@ -66,14 +65,12 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
 
         tvTitle = root.findViewById(R.id.tvSessionTitle);
         tvSubtitle = root.findViewById(R.id.tvSessionSubtitle);
-        hostIpBlock = root.findViewById(R.id.hostIpBlock);
+        tvAddressLabel = root.findViewById(R.id.tvAddressLabel);
         tvHostIp = root.findViewById(R.id.tvHostIp);
         tvHostPort = root.findViewById(R.id.tvHostPort);
         tvNoDevices = root.findViewById(R.id.tvNoDevices);
-        tvMe = root.findViewById(R.id.tvMe);
         tvNoTransfers = root.findViewById(R.id.tvNoTransfers);
-        tvLeave = root.findViewById(R.id.tvLeaveLabel);
-        tvHostPort.setText(getString(R.string.udp_port_label, Hrp.PORT));
+        btnLeave = root.findViewById(R.id.btnLeave);
 
         RecyclerView rvDevices = root.findViewById(R.id.rvDevices);
         rvDevices.setLayoutManager(new GridLayoutManager(requireContext(), 3));
@@ -86,7 +83,7 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
         transfers.setOnItemClickListener(t -> TransferDetailActivity.open(requireContext(), t.transferId));
         rvTransfers.setAdapter(transfers);
 
-        root.findViewById(R.id.btnLeave).setOnClickListener(v -> confirmLeave());
+        btnLeave.setOnClickListener(v -> confirmLeave());
         return root;
     }
 
@@ -119,27 +116,34 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
         boolean host = s.getRole() == SessionManager.Role.HOST;
         int count = s.getParticipants().size();
 
+        String devicesText = getResources().getQuantityString(R.plurals.devices_count, count, count);
+
         if (host) {
+            // Hôte : l'adresse à recopier sur les autres téléphones, en grand
             tvTitle.setText(R.string.session_title_host);
-            tvSubtitle.setText(getResources().getQuantityString(R.plurals.devices_count, count, count));
+            tvSubtitle.setText(getString(R.string.session_subtitle_host, devicesText));
+            tvAddressLabel.setText(R.string.address_to_give);
             String ip = s.getHotspotIp();
-            hostIpBlock.setVisibility(View.VISIBLE);
             tvHostIp.setText(ip != null ? ip : getString(R.string.host_ip_unknown));
-            tvLeave.setText(R.string.stop_relay);
+            tvHostIp.setVisibility(View.VISIBLE);
+            tvHostPort.setText(getString(R.string.udp_port_label, Hrp.PORT));
+            btnLeave.setText(R.string.stop_relay);
         } else {
-            tvTitle.setText(getString(R.string.session_title_client, s.getHostName()));
-            String devicesText = getResources().getQuantityString(R.plurals.devices_count, count, count);
+            // Client : le relais est une information de la session, en petit
+            tvTitle.setText(R.string.session_title_client);
+            tvSubtitle.setText(getString(R.string.session_subtitle_client, devicesText,
+                    s.getDeviceName(), s.getMyId()));
+            tvAddressLabel.setText(getString(R.string.relay_label, s.getHostName()));
+            tvHostIp.setVisibility(View.GONE);
             String ip = s.getHostAddress();
-            tvSubtitle.setText(ip != null ? ip + " · " + devicesText : devicesText);
-            hostIpBlock.setVisibility(View.GONE);
-            tvLeave.setText(R.string.leave_session);
+            tvHostPort.setText(ip != null ? ip + ", " + getString(R.string.udp_port_label, Hrp.PORT)
+                    : getString(R.string.udp_port_label, Hrp.PORT));
+            btnLeave.setText(R.string.leave_session);
         }
 
         List<Participant> others = s.getOthers();
         devices.setDevices(others);
         tvNoDevices.setVisibility(others.isEmpty() ? View.VISIBLE : View.GONE);
-        tvNoDevices.setText(R.string.waiting_devices);
-        tvMe.setText(getString(R.string.me_label, s.getDeviceName(), s.getMyId()));
         showTransfers();
     }
 
@@ -150,7 +154,7 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
 
     private void showTransfers() {
         List<Transfer> list = session.getTransfers();
-        transfers.setTransfers(list, -1);
+        transfers.setTransfers(list);
         tvNoTransfers.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
     }
 

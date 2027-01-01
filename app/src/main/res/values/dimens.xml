@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Espacements et rayons de DESIGN.md (mêmes valeurs que tokens.css côté serveur). -->
+<resources>
+    <!-- Entre deux lignes d'un même libellé -->
+    <dimen name="space_1">4dp</dimen>
+    <!-- Entre une icône et son texte, entre deux tuiles -->
+    <dimen name="space_2">8dp</dimen>
+    <!-- Entre deux cartes -->
+    <dimen name="space_3">12dp</dimen>
+    <!-- Marge intérieure des cartes -->
+    <dimen name="space_4">16dp</dimen>
+    <!-- Entre deux sections -->
+    <dimen name="space_5">24dp</dimen>
+    <!-- Marge de page sur le téléphone -->
+    <dimen name="page_margin">20dp</dimen>
+
+    <!-- Cases de la grille des paquets -->
+    <dimen name="radius_small">4dp</dimen>
+    <!-- Boutons, champs, pastilles d'icône -->
+    <dimen name="radius_control">12dp</dimen>
+    <!-- Cartes, tuiles -->
+    <dimen name="radius_card">16dp</dimen>
+
+    <!-- Hauteur minimale d'un bouton ou d'un champ -->
+    <dimen name="control_height">52dp</dimen>
+    <!-- Pastille d'icône (appareil, fichier, relais) -->
+    <dimen name="icon_chip">48dp</dimen>
+</resources>

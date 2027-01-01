@@ -6,35 +6,39 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.hotrelay.R;
 import com.example.hotrelay.network.NetworkState;
 import com.example.hotrelay.session.SessionManager;
+import com.example.hotrelay.ui.widget.RouteBinder;
 
 import java.net.SocketException;
 
 /**
- * Écrans 1 et 2 : l'app regarde le réseau du téléphone et propose la seule action utile.
+ * Accueil (maquettes app-1, app-2) : l'app regarde le réseau du téléphone et propose la seule
+ * action utile.
  *
  * <ul>
- *   <li>hotspot activé ⇒ « Démarrer le relais » (on sera l'hôte) ;</li>
- *   <li>connecté à un Wi-Fi ⇒ « Rejoindre la session » (l'hôte est la passerelle) ;</li>
+ *   <li>point d'accès activé ⇒ « Démarrer le relais » (on sera l'hôte) ;</li>
+ *   <li>Wi-Fi rejoint ⇒ « Rejoindre la session » (l'hôte est la passerelle du Wi-Fi) ;</li>
  *   <li>rien ⇒ guide avec raccourcis vers les réglages Android.</li>
  * </ul>
- * L'écran se met à jour tout seul quand le réseau change. En mode automatique (menu ⋮),
- * l'action est lancée sans appui.
+ * L'écran se met à jour tout seul quand le réseau change. L'action se lance toujours par un
+ * appui : il n'y a plus de mode automatique.
  */
 public class StartFragment extends Fragment implements SessionManager.Listener {
 
@@ -43,12 +47,12 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     private SessionManager session;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    private TextView tvTitle, tvText, tvError, tvMainLabel, tvAutoHint;
-    private View guideActions, btnMain, pbMain;
+    private TextView tvTitle, tvText, tvError, tvMainLabel;
+    private View guideActions, route, btnMain, pbMain;
     private EditText etName;
 
     private NetworkState state;
-    /** Réseau sur lequel la dernière recherche a échoué : pas de nouvel essai automatique dessus. */
+    /** Réseau sur lequel la dernière recherche a échoué (le bouton devient « Réessayer »). */
     private NetworkState failedOn;
     private String error;
 
@@ -70,11 +74,12 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         tvText = root.findViewById(R.id.tvStateText);
         tvError = root.findViewById(R.id.tvStartError);
         tvMainLabel = root.findViewById(R.id.tvMainLabel);
-        tvAutoHint = root.findViewById(R.id.tvAutoHint);
         guideActions = root.findViewById(R.id.guideActions);
+        route = root.findViewById(R.id.startRoute);
         btnMain = root.findViewById(R.id.btnMain);
         pbMain = root.findViewById(R.id.pbMain);
         etName = root.findViewById(R.id.etName);
+        ((TextView) root.findViewById(R.id.tvBrand)).setText(brand());
 
         etName.setText(session.getDeviceName());
         etName.setOnEditorActionListener((v, id, e) -> {
@@ -85,11 +90,18 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
             return false;
         });
 
-        root.findViewById(R.id.btnMenu).setOnClickListener(this::showMenu);
         root.findViewById(R.id.btnOpenHotspot).setOnClickListener(v -> openHotspotSettings());
         root.findViewById(R.id.btnOpenWifi).setOnClickListener(v -> openSettings(Settings.ACTION_WIFI_SETTINGS));
         btnMain.setOnClickListener(v -> act());
         return root;
+    }
+
+    /** « Hot » blanc, « Relay » orange, comme le logo. */
+    private CharSequence brand() {
+        SpannableString s = new SpannableString(getString(R.string.app_name));
+        s.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.primary)),
+                3, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
     }
 
     @Override
@@ -121,7 +133,6 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
             }
         }
         render();
-        maybeAuto();
     }
 
     private void render() {
@@ -131,15 +142,24 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         switch (state.kind) {
             case HOTSPOT:
                 tvTitle.setText(R.string.state_hotspot_title);
-                tvText.setText(getString(R.string.state_hotspot_text, state.ip()));
+                tvText.setText(R.string.state_hotspot_text);
                 tvMainLabel.setText(R.string.start_relay);
+                // Vous êtes le relais, au centre
+                RouteBinder.bind(route,
+                        getString(R.string.route_friend), getString(R.string.route_sends),
+                        getString(R.string.you), state.ip(),
+                        getString(R.string.route_friend), getString(R.string.route_receives));
                 break;
             case WIFI:
                 tvTitle.setText(R.string.state_wifi_title);
-                tvText.setText(state.ip() != null ? getString(R.string.state_wifi_text, state.ip())
-                        : getString(R.string.state_wifi_no_gateway));
+                tvText.setText(state.ip() != null ? R.string.state_wifi_text : R.string.state_wifi_no_gateway);
                 tvMainLabel.setText(joining ? R.string.searching_session
                         : failedOn != null ? R.string.retry : R.string.join_session);
+                // L'hôte probable (la passerelle du Wi-Fi) relaie entre vous et les autres
+                RouteBinder.bind(route,
+                        getString(R.string.you), getString(R.string.route_this_phone),
+                        getString(R.string.host), state.ip() != null ? state.ip() : "?",
+                        getString(R.string.route_friend), getString(R.string.route_receives));
                 break;
             default:
                 tvTitle.setText(R.string.state_none_title);
@@ -148,23 +168,15 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
 
         boolean ready = state.kind != NetworkState.Kind.NONE;
         guideActions.setVisibility(ready ? View.GONE : View.VISIBLE);
+        route.setVisibility(ready ? View.VISIBLE : View.GONE);
         btnMain.setVisibility(ready ? View.VISIBLE : View.GONE);
         boolean canAct = ready && !joining && (state.kind != NetworkState.Kind.WIFI || state.address != null);
         btnMain.setEnabled(canAct);
-        btnMain.setAlpha(canAct || joining ? 1f : 0.5f);
         pbMain.setVisibility(joining ? View.VISIBLE : View.GONE);
 
         boolean showError = error != null && ready;
         tvError.setVisibility(showError ? View.VISIBLE : View.GONE);
         if (showError) tvError.setText(error);
-        tvAutoHint.setText(session.isAutoStart() ? getString(R.string.auto_on_hint) : "");
-    }
-
-    /** Mode automatique : agir sans appui, sauf si ça vient d'échouer sur ce réseau. */
-    private void maybeAuto() {
-        if (!session.isAutoStart() || session.isActive() || state == null) return;
-        if (state.kind == NetworkState.Kind.HOTSPOT && error == null) act();
-        if (state.kind == NetworkState.Kind.WIFI && state.address != null && failedOn == null) act();
     }
 
     private void act() {
@@ -197,32 +209,13 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     }
 
     // ------------------------------------------------------------------
-    // Nom, menu, réglages Android
+    // Nom, réglages Android
     // ------------------------------------------------------------------
 
     private void saveName() {
         if (etName == null) return;
         String name = etName.getText().toString().trim();
         if (!name.isEmpty()) session.setDeviceName(name);
-    }
-
-    private void showMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(requireContext(), anchor);
-        MenuItem auto = menu.getMenu().add(R.string.auto_start);
-        auto.setCheckable(true);
-        auto.setChecked(session.isAutoStart());
-        menu.setOnMenuItemClickListener(item -> {
-            boolean on = !session.isAutoStart();
-            session.setAutoStart(on);
-            if (on) {
-                failedOn = null;
-                error = null;
-            }
-            render();
-            maybeAuto();
-            return true;
-        });
-        menu.show();
     }
 
     /** Il n'existe pas d'action publique pour le point d'accès : on essaie, sinon « Réseau ». */
