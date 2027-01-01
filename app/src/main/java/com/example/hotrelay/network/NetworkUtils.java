@@ -3,6 +3,7 @@ package com.example.hotrelay.network;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.DhcpInfo;
+import android.net.LinkAddress;
 import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -142,13 +143,39 @@ public final class NetworkUtils {
         return !wifiClientInterfaces(context).isEmpty();
     }
 
-    /** Lit une IP tapée par l'utilisateur ; {@code null} si ce n'est pas une IPv4 valide. */
+    /**
+     * IP de ce téléphone sur le Wi-Fi auquel il est connecté en client, ou {@code null}.
+     * C'est l'adresse à donner aux autres quand on crée une session sur un Wi-Fi ordinaire.
+     */
+    public static InetAddress getWifiIp(Context context) {
+        ConnectivityManager cm = (ConnectivityManager) context.getApplicationContext()
+                .getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return null;
+        for (Network n : cm.getAllNetworks()) {
+            NetworkCapabilities caps = cm.getNetworkCapabilities(n);
+            if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) continue;
+            LinkProperties lp = cm.getLinkProperties(n);
+            if (lp == null) continue;
+            for (LinkAddress la : lp.getLinkAddresses()) {
+                InetAddress a = la.getAddress();
+                if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lit une IP tapée par l'utilisateur ; {@code null} si ce n'est pas une IPv4 utilisable
+     * pour joindre un téléphone (refuse aussi 0.x.x.x, 127.x.x.x et 255.255.255.255).
+     */
     public static InetAddress parseIpv4(String text) {
         if (text == null) return null;
-        String[] parts = text.trim().split("\\.");
+        // -1 : garde les morceaux vides, pour refuser « 1.2.3.4. » ou « 1..2.3 »
+        String[] parts = text.trim().split("\\.", -1);
         if (parts.length != 4) return null;
         byte[] b = new byte[4];
         for (int i = 0; i < 4; i++) {
+            if (parts[i].isEmpty() || parts[i].length() > 3) return null;
             try {
                 int v = Integer.parseInt(parts[i]);
                 if (v < 0 || v > 255) return null;
@@ -157,6 +184,8 @@ public final class NetworkUtils {
                 return null;
             }
         }
+        int first = b[0] & 0xFF;
+        if (first == 0 || first == 127 || first >= 224) return null; // pas un téléphone
         try {
             return InetAddress.getByAddress(b);
         } catch (UnknownHostException e) {

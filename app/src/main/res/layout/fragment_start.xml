@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Accueil (maquettes app-1, app-2, app-2b) : l'app regarde le réseau et propose la seule
      action utile. Aucun réseau ⇒ guide ; point d'accès activé ⇒ « Démarrer le relais » ;
-     Wi-Fi rejoint ⇒ « Rejoindre la session ». -->
+     Wi-Fi rejoint ⇒ « Rejoindre la session », avec deux recours si l'hôte n'est pas la
+     passerelle (box, routeur) : taper son adresse, ou créer la session sur ce Wi-Fi. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/startRoot"
@@ -142,6 +143,34 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_5" />
 
+        <!-- Wi-Fi : adresse de l'hôte tapée à la main (masqué tant qu'on ne le demande pas) -->
+        <LinearLayout
+            android:id="@+id/manualBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_5"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/etHostIp"
+                android:text="@string/host_ip_label"
+                android:textAppearance="@style/TextAppearance.HotRelay.Body" />
+
+            <EditText
+                android:id="@+id/etHostIp"
+                style="@style/HotRelay.Field"
+                android:layout_marginTop="@dimen/space_2"
+                android:digits="0123456789."
+                android:imeOptions="actionGo"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="15"
+                android:textAppearance="@style/TextAppearance.HotRelay.Mono" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/tvStartError"
             android:layout_width="match_parent"
@@ -175,6 +204,18 @@
                 android:textAppearance="@style/TextAppearance.HotRelay.Strong"
                 android:textColor="@color/on_primary" />
         </LinearLayout>
+
+        <!-- Wi-Fi : les deux recours, en liens discrets sous le bouton -->
+        <TextView
+            android:id="@+id/tvManualToggle"
+            style="@style/HotRelay.Link"
+            android:layout_marginTop="@dimen/space_3"
+            android:text="@string/enter_host_ip" />
+
+        <TextView
+            android:id="@+id/tvCreateHere"
+            style="@style/HotRelay.Link"
+            android:text="@string/create_on_wifi" />
 
         <!-- Plus tard (journalisation) : carte « Journal » ici -->
 

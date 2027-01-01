@@ -6,8 +6,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.Editable;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,9 +25,11 @@ import androidx.fragment.app.Fragment;
 
 import com.example.hotrelay.R;
 import com.example.hotrelay.network.NetworkState;
+import com.example.hotrelay.network.NetworkUtils;
 import com.example.hotrelay.session.SessionManager;
 import com.example.hotrelay.ui.widget.RouteBinder;
 
+import java.net.InetAddress;
 import java.net.SocketException;
 
 /**
@@ -34,7 +38,9 @@ import java.net.SocketException;
  *
  * <ul>
  *   <li>point d'accès activé ⇒ « Démarrer le relais » (on sera l'hôte) ;</li>
- *   <li>Wi-Fi rejoint ⇒ « Rejoindre la session » (l'hôte est la passerelle du Wi-Fi) ;</li>
+ *   <li>Wi-Fi rejoint ⇒ « Rejoindre la session » : l'hôte est la passerelle si ce Wi-Fi est le
+ *       point d'accès d'un ami. Sur une box, la passerelle n'est pas un téléphone : on peut alors
+ *       taper l'adresse de l'hôte, ou créer la session sur ce Wi-Fi ;</li>
  *   <li>rien ⇒ guide avec raccourcis vers les réglages Android.</li>
  * </ul>
  * L'écran se met à jour tout seul quand le réseau change. L'action se lance toujours par un
@@ -47,9 +53,12 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     private SessionManager session;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    private TextView tvTitle, tvText, tvError, tvMainLabel;
-    private View guideActions, route, btnMain, pbMain;
-    private EditText etName;
+    private TextView tvTitle, tvText, tvError, tvMainLabel, tvManualToggle, tvCreateHere;
+    private View guideActions, route, btnMain, pbMain, manualBox;
+    private EditText etName, etHostIp;
+
+    /** Wi-Fi : l'utilisateur tape lui-même l'adresse de l'hôte au lieu de la passerelle. */
+    private boolean manual;
 
     private NetworkState state;
     /** Réseau sur lequel la dernière recherche a échoué (le bouton devient « Réessayer »). */
@@ -79,6 +88,10 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         btnMain = root.findViewById(R.id.btnMain);
         pbMain = root.findViewById(R.id.pbMain);
         etName = root.findViewById(R.id.etName);
+        manualBox = root.findViewById(R.id.manualBox);
+        etHostIp = root.findViewById(R.id.etHostIp);
+        tvManualToggle = root.findViewById(R.id.tvManualToggle);
+        tvCreateHere = root.findViewById(R.id.tvCreateHere);
         ((TextView) root.findViewById(R.id.tvBrand)).setText(brand());
 
         etName.setText(session.getDeviceName());
@@ -93,6 +106,27 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         root.findViewById(R.id.btnOpenHotspot).setOnClickListener(v -> openHotspotSettings());
         root.findViewById(R.id.btnOpenWifi).setOnClickListener(v -> openSettings(Settings.ACTION_WIFI_SETTINGS));
         btnMain.setOnClickListener(v -> act());
+        tvManualToggle.setOnClickListener(v -> {
+            manual = !manual;
+            error = null;
+            failedOn = null;
+            render();
+            if (manual) etHostIp.requestFocus();
+        });
+        tvCreateHere.setOnClickListener(v -> createHere());
+        etHostIp.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override
+            public void afterTextChanged(Editable e) {
+                error = null; // l'adresse change : l'ancien message ne vaut plus
+                render();
+            }
+        });
+        etHostIp.setOnEditorActionListener((v, id, e) -> {
+            if (id == EditorInfo.IME_ACTION_GO) act();
+            return false;
+        });
         return root;
     }
 
@@ -152,13 +186,19 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
                 break;
             case WIFI:
                 tvTitle.setText(R.string.state_wifi_title);
-                tvText.setText(state.ip() != null ? R.string.state_wifi_text : R.string.state_wifi_no_gateway);
-                tvMainLabel.setText(joining ? R.string.searching_session
-                        : failedOn != null ? R.string.retry : R.string.join_session);
-                // L'hôte probable (la passerelle du Wi-Fi) relaie entre vous et les autres
+                InetAddress target = wifiTarget();
+                if (manual) {
+                    tvText.setText(R.string.state_wifi_manual_text);
+                    tvMainLabel.setText(joining ? R.string.searching_session : R.string.join_this_address);
+                } else {
+                    tvText.setText(state.ip() != null ? R.string.state_wifi_text : R.string.state_wifi_no_gateway);
+                    tvMainLabel.setText(joining ? R.string.searching_session
+                            : failedOn != null ? R.string.retry : R.string.join_session);
+                }
+                // L'hôte (passerelle ou adresse tapée) relaie entre vous et les autres
                 RouteBinder.bind(route,
                         getString(R.string.you), getString(R.string.route_this_phone),
-                        getString(R.string.host), state.ip() != null ? state.ip() : "?",
+                        getString(R.string.host), target != null ? target.getHostAddress() : "?",
                         getString(R.string.route_friend), getString(R.string.route_receives));
                 break;
             default:
@@ -170,7 +210,13 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         guideActions.setVisibility(ready ? View.GONE : View.VISIBLE);
         route.setVisibility(ready ? View.VISIBLE : View.GONE);
         btnMain.setVisibility(ready ? View.VISIBLE : View.GONE);
-        boolean canAct = ready && !joining && (state.kind != NetworkState.Kind.WIFI || state.address != null);
+        boolean wifi = state.kind == NetworkState.Kind.WIFI;
+        manualBox.setVisibility(wifi && manual ? View.VISIBLE : View.GONE);
+        tvManualToggle.setVisibility(wifi && !joining ? View.VISIBLE : View.GONE);
+        tvManualToggle.setText(manual ? R.string.use_detected_host : R.string.enter_host_ip);
+        tvCreateHere.setVisibility(wifi && !joining && state.local != null ? View.VISIBLE : View.GONE);
+        // En manuel, le bouton reste actif même si l'adresse est fausse : l'appui explique l'erreur
+        boolean canAct = ready && !joining && (!wifi || manual || state.address != null);
         btnMain.setEnabled(canAct);
         pbMain.setVisibility(joining ? View.VISIBLE : View.GONE);
 
@@ -186,12 +232,36 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         try {
             if (state.kind == NetworkState.Kind.HOTSPOT) {
                 session.startHost();
-            } else if (state.kind == NetworkState.Kind.WIFI && state.address != null) {
-                session.join(state.address, session.getDeviceName());
+            } else if (state.kind == NetworkState.Kind.WIFI) {
+                InetAddress target = wifiTarget();
+                if (target == null) {
+                    error = getString(manual ? R.string.host_ip_invalid : R.string.state_wifi_no_gateway);
+                } else {
+                    session.join(target, session.getDeviceName());
+                }
             }
         } catch (SocketException | IllegalStateException e) {
             error = getString(R.string.start_error, e.getMessage());
             failedOn = state;
+        }
+        render();
+    }
+
+    /** Wi-Fi : adresse à rejoindre (tapée en manuel, sinon la passerelle), ou {@code null}. */
+    private InetAddress wifiTarget() {
+        if (!manual) return state.address;
+        return NetworkUtils.parseIpv4(etHostIp.getText().toString());
+    }
+
+    /** Wi-Fi ordinaire : ce téléphone devient l'hôte, les autres tapent son adresse. */
+    private void createHere() {
+        if (state == null || session.isActive()) return;
+        saveName();
+        error = null;
+        try {
+            session.startHostOnWifi();
+        } catch (SocketException | IllegalStateException e) {
+            error = getString(R.string.start_error, e.getMessage());
         }
         render();
     }
@@ -205,6 +275,8 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     public void onJoinFailed(String reason) {
         failedOn = state;
         error = reason;
+        // La passerelle ne répond pas : c'est sans doute une box, on propose l'adresse à la main
+        if (state != null && state.kind == NetworkState.Kind.WIFI) manual = true;
         render();
     }
 

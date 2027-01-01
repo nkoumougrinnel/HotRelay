@@ -12,9 +12,16 @@
     <string name="guide_join_text">Me connecter à son Wi-Fi</string>
     <string name="state_hotspot_title">Votre point d\'accès est activé</string>
     <string name="state_hotspot_text">Vous serez l\'hôte : les fichiers des autres téléphones passeront par celui-ci.</string>
-    <string name="state_wifi_title">Vous êtes sur le Wi-Fi d\'un hôte</string>
-    <string name="state_wifi_text">Vos fichiers passeront par le téléphone qui partage ce Wi-Fi.</string>
-    <string name="state_wifi_no_gateway">L\'adresse de l\'hôte est introuvable sur ce Wi-Fi.</string>
+    <string name="state_wifi_title">Vous êtes connecté à un Wi-Fi</string>
+    <string name="state_wifi_text">Si un ami partage ce Wi-Fi depuis son téléphone, rejoignez-le. Sinon, entrez l\'adresse de l\'hôte ou créez la session ici.</string>
+    <string name="state_wifi_no_gateway">L\'hôte n\'a pas été détecté sur ce Wi-Fi. Entrez son adresse ou créez la session ici.</string>
+    <string name="state_wifi_manual_text">Sur une box ou un routeur, l\'hôte est un autre téléphone du même Wi-Fi. Son adresse s\'affiche sur son écran.</string>
+    <string name="enter_host_ip">Entrer l\'adresse de l\'hôte</string>
+    <string name="use_detected_host">Utiliser l\'hôte détecté</string>
+    <string name="host_ip_label">Adresse de l\'hôte</string>
+    <string name="host_ip_invalid" tools:ignore="Typos">Cette adresse n\'est pas valide. Exemple : 192.168.1.23</string>
+    <string name="join_this_address">Rejoindre cette adresse</string>
+    <string name="create_on_wifi">Créer une session sur ce Wi-Fi</string>
     <string name="start_relay">Démarrer le relais</string>
     <string name="join_session">Rejoindre la session</string>
     <string name="searching_session">Recherche de la session…</string>
@@ -49,6 +56,7 @@
     <string name="host_ip_unknown">Adresse introuvable</string>
     <string name="devices_section">Envoyer un fichier à</string>
     <string name="send_file_to">Envoyer un fichier à %1$s</string>
+    <string name="waiting_devices_wifi">En attente d\'appareils. Sur le même Wi-Fi, ils ouvrent HotRelay et entrent votre adresse.</string>
     <string name="waiting_devices">En attente d\'appareils. Ils se connectent à votre point d\'accès, puis ouvrent HotRelay.</string>
     <string name="transfers_section">Mes transferts</string>
     <string name="no_transfers_hint">Touchez un appareil pour lui envoyer un fichier.</string>
@@ -61,6 +69,7 @@
     <string name="confirm_leave">Les transferts en cours seront interrompus.</string>
     <string name="session_ended">Session terminée : %1$s</string>
     <string name="hotspot_off_reason">point d\'accès coupé</string>
+    <string name="wifi_off_reason">Wi-Fi coupé</string>
 
     <!-- Statut d'un transfert : mêmes mots que sur le serveur (DESIGN.md) -->
     <string name="status_waiting">En attente</string>
