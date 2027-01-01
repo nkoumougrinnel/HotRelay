@@ -9,6 +9,8 @@ import android.os.Looper;
 import com.example.hotrelay.R;
 import com.example.hotrelay.files.FileInfo;
 import com.example.hotrelay.model.Participant;
+import com.example.hotrelay.logging.HostJournal;
+import com.example.hotrelay.logging.JournalClient;
 import com.example.hotrelay.network.NetworkUtils;
 import com.example.hotrelay.protocol.Hrp;
 import com.example.hotrelay.protocol.Messages;
@@ -22,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.UUID;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -83,6 +86,8 @@ public final class SessionManager {
     private int myId = -1;
     private String hostName = "";
     private InetAddress hostIp;
+    /** Hôte : journal de la session en cours (null si client ou pas de session). */
+    private volatile HostJournal journal;
     /** Hôte : true si la session a été créée sur un Wi-Fi ordinaire plutôt que sur le hotspot. */
     private boolean hostOnWifi;
 
@@ -146,13 +151,35 @@ public final class SessionManager {
     private void startHost(boolean onWifi) throws SocketException {
         if (role == Role.HOST) return;
         if (role != Role.NONE) throw new IllegalStateException("une session client est en cours");
+        // Journal (docs/journalisation.md §6) : identifiant généré ici, pas par le serveur, pour
+        // pouvoir tout mettre en file même si le serveur est absent.
+        InetAddress shareIp = onWifi ? NetworkUtils.getWifiIp(app) : NetworkUtils.getHotspotIp(app);
+        HostJournal hj = new HostJournal(UUID.randomUUID().toString(), getDeviceName(),
+                shareIp == null ? null : shareIp.getHostAddress(), System.currentTimeMillis(),
+                JournalClient.get(app)::enqueue);
         HostSession h = new HostSession(getDeviceName(), new HostSession.Listener() {
             @Override
             public void onParticipantsChanged(List<Messages.Participant> list) {
                 main.post(() -> onHostParticipants(list));
             }
+
+            // Ces deux-là arrivent sur le thread de la session : le journal ne fait que déposer
+            // un événement dans sa file, sans attendre le réseau.
+            @Override
+            public void onParticipantJoined(ParticipantRegistry.Entry p) {
+                hj.participantJoined(p.id, p.name, System.currentTimeMillis());
+            }
+
+            @Override
+            public void onParticipantLeft(ParticipantRegistry.Entry p, String reason) {
+                hj.participantLeft(p.id, p.name, System.currentTimeMillis(), reason);
+            }
         });
+        h.setTransferObserver(hj);
         h.start();
+        journal = hj;
+        hj.start();
+        main.postDelayed(journalHeartbeat, HostJournal.HEARTBEAT_MS);
         TransferEngine e = newEngine(Hrp.HOST_ID, h::sendFromHost);
         h.setLocalEndpoint(e::onPacket); // l'hôte envoie / reçoit lui aussi
         engine = e;
@@ -183,6 +210,17 @@ public final class SessionManager {
         participants = out;
         notifyChanged();
     }
+
+    /** Hôte : rappel de session toutes les 30 s, pour que le serveur sache que l'hôte est là. */
+    private final Runnable journalHeartbeat = new Runnable() {
+        @Override
+        public void run() {
+            HostJournal hj = journal;
+            if (role != Role.HOST || hj == null) return;
+            hj.heartbeat();
+            main.postDelayed(this, HostJournal.HEARTBEAT_MS);
+        }
+    };
 
     /** Hôte : si le point d'accès (ou le Wi-Fi) est coupé, la session s'arrête (EXIT à tous). */
     private final Runnable networkWatch = new Runnable() {
@@ -377,6 +415,14 @@ public final class SessionManager {
 
     /** Arrête la session en cours (hôte : EXIT ×3 ; client : BYE). */
     public void stop() {
+        stop(app.getString(R.string.stop_requested_reason));
+    }
+
+    private void stop(String reason) {
+        HostJournal hj = journal;
+        journal = null;
+        main.removeCallbacks(journalHeartbeat);
+        if (hj != null) hj.end(System.currentTimeMillis(), reason);
         stopEngine("session fermée");
         main.removeCallbacks(networkWatch);
         if (host != null) host.stop();
@@ -386,7 +432,7 @@ public final class SessionManager {
 
     /** Fin de session non demandée par l'utilisateur : arrêt + message aux écrans. */
     private void endSession(String reason) {
-        stop();
+        stop(reason);
         for (Listener l : listeners) l.onSessionEnded(reason);
     }
 

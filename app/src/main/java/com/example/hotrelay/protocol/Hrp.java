@@ -126,6 +126,19 @@ public final class Hrp {
         }
     }
 
+    /** Raison lisible d'un ERROR, en français (app et journal). */
+    public static String errorText(int code) {
+        switch (code) {
+            case ERR_UNKNOWN_PARTICIPANT: return "destinataire introuvable";
+            case ERR_UNKNOWN_TRANSFER: return "transfert inconnu de l'hôte";
+            case ERR_TRANSFER_REJECTED: return "refusé par le destinataire";
+            case ERR_HASH_MISMATCH: return "fichier corrompu (SHA-256 différent)";
+            case ERR_TRANSFER_TIMEOUT: return "délai dépassé";
+            case ERR_TRANSFER_FAILED: return "l'autre appareil a quitté la session";
+            default: return "erreur " + errorName(code);
+        }
+    }
+
     public static String errorName(int code) {
         switch (code) {
             case ERR_INVALID_MESSAGE: return "INVALID_MESSAGE";

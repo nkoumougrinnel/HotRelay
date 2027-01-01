@@ -48,6 +48,13 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
+        <!-- Réglage du serveur de journalisation (carte « Journal ») -->
+        <activity
+            android:name=".ui.journal.JournalSettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Garde la session en vie quand l'app est fermée -->
         <service
             android:name=".session.SessionService"

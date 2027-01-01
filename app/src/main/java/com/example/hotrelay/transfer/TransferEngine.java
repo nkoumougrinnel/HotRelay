@@ -498,15 +498,7 @@ public final class TransferEngine {
     }
 
     private static String errorText(int code) {
-        switch (code) {
-            case Hrp.ERR_UNKNOWN_PARTICIPANT: return "destinataire introuvable";
-            case Hrp.ERR_UNKNOWN_TRANSFER: return "transfert inconnu de l'hôte";
-            case Hrp.ERR_TRANSFER_REJECTED: return "refusé par le destinataire";
-            case Hrp.ERR_HASH_MISMATCH: return "fichier corrompu (SHA-256 différent)";
-            case Hrp.ERR_TRANSFER_TIMEOUT: return "délai dépassé";
-            case Hrp.ERR_TRANSFER_FAILED: return "l'autre appareil a quitté la session";
-            default: return "erreur " + Hrp.errorName(code);
-        }
+        return Hrp.errorText(code);
     }
 
     // =====================================================================

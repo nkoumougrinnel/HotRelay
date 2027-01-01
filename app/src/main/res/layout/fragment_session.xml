@@ -85,7 +85,14 @@
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.HotRelay.Mono" />
 
-            <!-- Plus tard (journalisation, hôte seulement) : carte « Journal » ici -->
+            <!-- Carte « Journal » : hôte seulement -->
+            <include
+                android:id="@+id/journalCard"
+                layout="@layout/view_journal_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:visibility="gone" />
 
             <!-- Appareils : toucher pour envoyer un fichier -->
             <TextView

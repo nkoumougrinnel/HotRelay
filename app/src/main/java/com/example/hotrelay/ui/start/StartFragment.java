@@ -27,10 +27,12 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.hotrelay.R;
+import com.example.hotrelay.logging.JournalClient;
 import com.example.hotrelay.network.LocalNetworkPermission;
 import com.example.hotrelay.network.NetworkState;
 import com.example.hotrelay.network.NetworkUtils;
 import com.example.hotrelay.session.SessionManager;
+import com.example.hotrelay.ui.journal.JournalCardBinder;
 import com.example.hotrelay.ui.widget.RouteBinder;
 
 import java.net.InetAddress;
@@ -52,7 +54,7 @@ import java.net.SocketException;
  * L'écran se met à jour tout seul quand le réseau change. L'action se lance toujours par un
  * appui : il n'y a plus de mode automatique.
  */
-public class StartFragment extends Fragment implements SessionManager.Listener {
+public class StartFragment extends Fragment implements SessionManager.Listener, JournalClient.Listener {
 
     private static final long POLL_MS = 1500;
 
@@ -60,7 +62,8 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     private TextView tvTitle, tvText, tvError, tvMainLabel, tvManualToggle, tvCreateHere;
-    private View guideActions, route, btnMain, pbMain, manualBox;
+    private View guideActions, route, btnMain, pbMain, manualBox, journalCard;
+    private JournalClient journal;
     private EditText etName, etHostIp;
 
     /** Action à relancer quand la permission « réseau local » vient d'être accordée. */
@@ -116,6 +119,9 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         pbMain = root.findViewById(R.id.pbMain);
         etName = root.findViewById(R.id.etName);
         manualBox = root.findViewById(R.id.manualBox);
+        journalCard = root.findViewById(R.id.journalCard);
+        journal = JournalClient.get(requireContext());
+        JournalCardBinder.setup(journalCard);
         etHostIp = root.findViewById(R.id.etHostIp);
         tvManualToggle = root.findViewById(R.id.tvManualToggle);
         tvCreateHere = root.findViewById(R.id.tvCreateHere);
@@ -172,6 +178,7 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     public void onStart() {
         super.onStart();
         session.addListener(this);
+        journal.addListener(this);
         ui.post(poll);
     }
 
@@ -179,6 +186,7 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     public void onStop() {
         ui.removeCallbacks(poll);
         session.removeListener(this);
+        journal.removeListener(this);
         saveName();
         super.onStop();
     }
@@ -254,6 +262,11 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         btnMain.setEnabled(canAct);
         pbMain.setVisibility(joining ? View.VISIBLE : View.GONE);
 
+        // Carte « Journal » : visible dès qu'on peut devenir hôte (point d'accès, ou Wi-Fi où l'on
+        // peut créer la session). C'est le seul chemin vers le réglage du serveur.
+        journalCard.setVisibility(ready ? View.VISIBLE : View.GONE);
+        if (ready) JournalCardBinder.bind(journalCard, journal, false);
+
         boolean showError = error != null && ready;
         tvError.setVisibility(showError ? View.VISIBLE : View.GONE);
         if (showError) tvError.setText(error);
@@ -324,6 +337,11 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
         } catch (SocketException | IllegalStateException e) {
             error = getString(R.string.start_error, e.getMessage());
         }
+        render();
+    }
+
+    @Override
+    public void onJournalChanged(JournalClient j) {
         render();
     }
 

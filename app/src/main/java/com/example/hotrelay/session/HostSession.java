@@ -38,6 +38,9 @@ public final class HostSession {
         /** La liste a changé. Contient l'hôte (ID 0) en premier. */
         void onParticipantsChanged(List<Messages.Participant> participants);
 
+        /** Un client vient d'être accepté (JOIN envoyé). Pour le journal. */
+        default void onParticipantJoined(ParticipantRegistry.Entry participant) {}
+
         /** Un client est parti (BYE ou silence). Ses transferts sont déjà interrompus par le relais. */
         default void onParticipantLeft(ParticipantRegistry.Entry participant, String reason) {}
     }
@@ -55,6 +58,13 @@ public final class HostSession {
         @Override
         public boolean isConnected(int participantId) {
             return registry.get(participantId) != null;
+        }
+
+        @Override
+        public String nameOf(int participantId) {
+            if (participantId == Hrp.HOST_ID) return hostName;
+            ParticipantRegistry.Entry e = registry.get(participantId);
+            return e != null ? e.name : "ID " + participantId;
         }
     });
 
@@ -131,6 +141,11 @@ public final class HostSession {
      */
     public void setLocalEndpoint(TransferRouter.LocalEndpoint endpoint) {
         post(() -> router.setLocalEndpoint(endpoint));
+    }
+
+    /** Journal : reçoit l'état des transferts relayés (sur le thread de la session). */
+    public void setTransferObserver(TransferRouter.Observer observer) {
+        post(() -> router.setObserver(observer));
     }
 
     /** Message de transfert émis par l'hôte (ID 0) : passe par le relais comme ceux des clients. */
@@ -232,6 +247,7 @@ public final class HostSession {
         }
         Log.i(TAG, "JOIN " + e);
         send(new Messages.Join(e.id, hostName, m.requestId).toPacket(), from, fromPort);
+        listener.onParticipantJoined(e);
         broadcastTable();
         notifyParticipants();
     }
