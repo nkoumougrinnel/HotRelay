@@ -27,6 +27,8 @@
     <string name="searching_session">Recherche de la session…</string>
     <string name="retry">Réessayer</string>
     <string name="start_error">Impossible de démarrer : %1$s</string>
+    <string name="local_network_denied">HotRelay a besoin de l\'accès au réseau local pour parler aux autres téléphones. Rien n\'a été envoyé.</string>
+    <string name="local_network_blocked">Accès au réseau local refusé. Touchez ici pour l\'autoriser dans les réglages d\'Android (Autorisations, Appareils à proximité).</string>
     <string name="your_name_label">Mon nom, visible par les autres</string>
 
     <!-- Trajet -->

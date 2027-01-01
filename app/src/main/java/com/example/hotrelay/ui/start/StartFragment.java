@@ -2,6 +2,7 @@ package com.example.hotrelay.ui.start;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -18,12 +19,15 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.hotrelay.R;
+import com.example.hotrelay.network.LocalNetworkPermission;
 import com.example.hotrelay.network.NetworkState;
 import com.example.hotrelay.network.NetworkUtils;
 import com.example.hotrelay.session.SessionManager;
@@ -43,6 +47,8 @@ import java.net.SocketException;
  *       taper l'adresse de l'hôte, ou créer la session sur ce Wi-Fi ;</li>
  *   <li>rien ⇒ guide avec raccourcis vers les réglages Android.</li>
  * </ul>
+ * Android 17 : la permission « réseau local » est demandée au premier appui, juste avant
+ * d'ouvrir le socket ; si elle est refusée, rien ne part et l'écran explique pourquoi.
  * L'écran se met à jour tout seul quand le réseau change. L'action se lance toujours par un
  * appui : il n'y a plus de mode automatique.
  */
@@ -56,6 +62,27 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     private TextView tvTitle, tvText, tvError, tvMainLabel, tvManualToggle, tvCreateHere;
     private View guideActions, route, btnMain, pbMain, manualBox;
     private EditText etName, etHostIp;
+
+    /** Action à relancer quand la permission « réseau local » vient d'être accordée. */
+    private Runnable afterPermission;
+    /** Refus définitif : le lien d'erreur ouvre les réglages de l'app au lieu de redemander. */
+    private boolean permissionBlocked;
+
+    /** Android 17 : demande de la permission « réseau local » (ACCESS_LOCAL_NETWORK). */
+    private final ActivityResultLauncher<String> askLocalNetwork =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                Runnable next = afterPermission;
+                afterPermission = null;
+                if (granted) {
+                    permissionBlocked = false;
+                    if (next != null) next.run();
+                    return;
+                }
+                // Plus de boîte de dialogue possible : il faut passer par les réglages d'Android
+                permissionBlocked = !shouldShowRequestPermissionRationale(LocalNetworkPermission.NAME);
+                error = getString(permissionBlocked ? R.string.local_network_blocked : R.string.local_network_denied);
+                render();
+            });
 
     /** Wi-Fi : l'utilisateur tape lui-même l'adresse de l'hôte au lieu de la passerelle. */
     private boolean manual;
@@ -105,7 +132,7 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
 
         root.findViewById(R.id.btnOpenHotspot).setOnClickListener(v -> openHotspotSettings());
         root.findViewById(R.id.btnOpenWifi).setOnClickListener(v -> openSettings(Settings.ACTION_WIFI_SETTINGS));
-        btnMain.setOnClickListener(v -> act());
+        btnMain.setOnClickListener(v -> withLocalNetwork(this::act));
         tvManualToggle.setOnClickListener(v -> {
             manual = !manual;
             error = null;
@@ -113,7 +140,10 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
             render();
             if (manual) etHostIp.requestFocus();
         });
-        tvCreateHere.setOnClickListener(v -> createHere());
+        tvCreateHere.setOnClickListener(v -> withLocalNetwork(this::createHere));
+        tvError.setOnClickListener(v -> {
+            if (permissionBlocked) openAppSettings();
+        });
         etHostIp.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence t, int a, int b, int c) { }
@@ -124,7 +154,7 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
             }
         });
         etHostIp.setOnEditorActionListener((v, id, e) -> {
-            if (id == EditorInfo.IME_ACTION_GO) act();
+            if (id == EditorInfo.IME_ACTION_GO) withLocalNetwork(this::act);
             return false;
         });
         return root;
@@ -158,6 +188,10 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
     // ------------------------------------------------------------------
 
     private void refresh() {
+        if (permissionBlocked && LocalNetworkPermission.isGranted(requireContext())) {
+            permissionBlocked = false; // accordée depuis les réglages d'Android
+            error = null;
+        }
         NetworkState now = NetworkState.detect(requireContext());
         if (!now.equals(state)) {
             state = now;
@@ -245,6 +279,33 @@ public class StartFragment extends Fragment implements SessionManager.Listener {
             failedOn = state;
         }
         render();
+    }
+
+    /**
+     * Lance {@code action} si le réseau local est accessible ; sinon demande d'abord la permission
+     * (Android 17) et relance l'action si l'utilisateur accepte.
+     */
+    private void withLocalNetwork(Runnable action) {
+        if (LocalNetworkPermission.isGranted(requireContext())) {
+            action.run();
+            return;
+        }
+        if (permissionBlocked) {
+            openAppSettings();
+            return;
+        }
+        afterPermission = action;
+        askLocalNetwork.launch(LocalNetworkPermission.NAME);
+    }
+
+    private void openAppSettings() {
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", requireContext().getPackageName(), null));
+        try {
+            startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            openSettings(Settings.ACTION_SETTINGS);
+        }
     }
 
     /** Wi-Fi : adresse à rejoindre (tapée en manuel, sinon la passerelle), ou {@code null}. */
