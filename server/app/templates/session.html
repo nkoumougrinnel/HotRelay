@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{# Session en cours (serveur-2) ou passée (serveur-4). Les noms sont ceux de cette session. #}
+{% block title %}{{ d.session_title(s) }}, HotRelay{% endblock %}
+{% block main %}
+<main class="layout">
+  <aside class="side">
+    <h2 class="h2">Sessions enregistrées</h2>
+    {% for day, items in groups.items() %}
+    <p class="side-day">{{ day }}</p>
+    {% for c in items %}
+    <a class="side-item" href="/sessions/{{ c.s.id }}"{% if c.s.id == s.id %} aria-current="page"{% endif %}>
+      <div class="row-top"><p class="h2">{{ d.session_hours(c.s) }}</p>{{ icon.session_status(c.status) }}</div>
+      <p class="muted small">Relais : {{ d.relay(c.s) }}</p>
+      <p class="muted small">{{ d.plural(c.participants, "participant") }}, {{ d.plural(c.transfers, "transfert") }}</p>
+    </a>
+    {% endfor %}
+    {% endfor %}
+  </aside>
+  <div class="content">
+    <div class="title-block">
+      <h1 class="h1">{{ d.session_title(s) }}</h1>
+      <p class="muted">
+        {%- if status == "ACTIVE" %}En cours. Relais : {{ d.relay(s) }}. Page actualisée toutes les 2 s.
+        {%- elif status == "ENDED" %}Terminée à {{ d.hm(s.ended_at) }}. Relais : {{ d.relay(s) }}. Noms et adresses tels qu'ils étaient pendant cette session.
+        {%- else %}Interrompue : plus de nouvelles du relais depuis {{ d.hm(s.updated_at) }}. Relais : {{ d.relay(s) }}. Noms et adresses tels qu'ils étaient pendant cette session.
+        {%- endif %}</p>
+    </div>
+    <div class="block">
+      <h2 class="h2">Participants de cette session</h2>
+      <div class="hr-card">
+        {% if s.participants %}
+        <div class="people">
+          {% for p in s.participants %}
+          <div class="person">
+            {% if p.role == "HOST" %}{{ icon.relay("relay-chip") }}{% else %}<span class="chip">{{ icon.phone() }}</span>{% endif %}
+            <div><p class="strong">{{ p.name }}</p><p class="muted small">{{ d.participant_detail(p) }}</p></div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<p class="muted">Aucun participant enregistré.</p>{% endif %}
+      </div>
+    </div>
+    <div class="block">
+      <h2 class="h2">Transferts</h2>
+      {% if s.transfers %}
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr>
+            <th scope="col" style="width:17%">État</th><th scope="col" style="width:26%">Fichier</th>
+            <th scope="col" style="width:20%">Trajet</th><th scope="col" style="width:11%">Début</th>
+            <th scope="col" style="width:12%">Durée</th><th scope="col" style="width:14%">SHA-256</th>
+          </tr></thead>
+          <tbody>
+          {% for t in s.transfers %}
+          {% set ts = d.transfer_status(t, status) %}
+          {% set sha = d.sha_short(t) %}
+          <tr>
+            <td>
+              <span class="t-state {{ ts.css }}">{{ icon.status(ts.icon) }}{{ ts.word }}</span>
+              {% if ts.percent is not none %}<div class="hr-progress"><b style="width:{{ ts.percent }}%"></b></div>{% endif %}
+              {% if ts.reason %}<p class="muted small">{{ ts.reason }}</p>{% endif %}
+            </td>
+            <th scope="row"><a class="file" href="/sessions/{{ s.id }}/transfers/{{ t.transfer_id }}">{{ t.file_name }}</a><p class="muted small">{{ d.size(t.file_size) }}</p></th>
+            <td>{{ t.src_name }} → {{ t.dst_name }}</td>
+            <td>{{ d.hms(t.started_at) }}</td>
+            <td>{{ d.transfer_duration(t, status) }}</td>
+            <td>{% if sha[1] %}<p class="mono muted">{{ sha[0] }}</p>{% else %}<span class="muted">{{ sha[0] }}</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="hr-card empty muted">Aucun transfert dans cette session.</div>{% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

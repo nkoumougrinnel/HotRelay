@@ -1,0 +1,29 @@
+{% import "_icons.html" as icon %}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}HotRelay, journal{% endblock %}</title>
+<link rel="icon" href="/static/hotrelay-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/hotrelay.css">
+<link rel="stylesheet" href="/static/journal.css">
+</head>
+<body{% if refresh_ms %} data-refresh="{{ refresh_ms }}"{% endif %}>
+<div class="page">
+<header class="top">
+  <a class="brand" href="/">{{ icon.logo() }}<p class="brand-name">Hot<span>Relay</span></p><span class="brand-sub">Journal</span></a>
+  <div class="top-right">
+    {% block server_state %}
+    {% if db_ok %}<span class="server-state">Serveur actif</span>
+    {% else %}<span class="server-state is-down">Serveur actif, base injoignable</span>{% endif %}
+    {% if address %}<p class="top-address">{{ address }}</p>{% endif %}
+    {% endblock %}
+  </div>
+</header>
+{% block main %}{% endblock %}
+</div>
+<script src="/static/refresh.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[project]
+name = "hotrelay-journal"
+version = "1.0.0"
+description = "Serveur de journalisation HotRelay : historique des sessions et des transferts"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

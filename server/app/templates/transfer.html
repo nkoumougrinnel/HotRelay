@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{# Détail d'un transfert (serveur-3) : trajet, empreinte, compteurs vus par l'hôte #}
+{% block title %}{{ t.file_name }}, HotRelay{% endblock %}
+{% macro node(name, detail, is_host) -%}
+<div class="node">
+  {% if is_host %}{{ icon.relay("node-relay") }}{% else %}<span class="node-chip">{{ icon.phone() }}</span>{% endif %}
+  <p class="strong name">{{ name }}</p><p class="muted small">{{ detail }}</p>
+</div>
+{%- endmacro %}
+{% block main %}
+{% set cut = t.state in ("FAILED", "CANCELLED") or ts.word == "Échec" %}
+<main class="detail">
+  <a class="back" href="/sessions/{{ s.id }}">{{ icon.back() }}{{ d.session_title(s) }}</a>
+  <div class="detail-head">
+    <div><h1 class="h1">{{ t.file_name }}</h1><p class="muted">{{ d.transfer_subtitle(t) }}</p></div>
+    <span class="big-state {{ ts.css }}">{{ icon.status(ts.icon) }}{{ ts.word }}</span>
+  </div>
+  {% if ts.reason %}<p class="muted">Raison : {{ ts.reason }}</p>{% endif %}
+  {% if ts.percent is not none %}<div class="hr-progress"><b style="width:{{ ts.percent }}%"></b></div>{% endif %}
+
+  <div class="hr-card card-pad">
+    <div class="route">
+      {{ node(t.src_name, "Hôte, ID 0" if t.src_id == 0 else "ID " ~ t.src_id, t.src_id == 0) }}
+      {% if t.src_id != 0 and t.dst_id != 0 %}
+      <div class="link"></div>
+      {{ node(host_name, "Hôte, ID 0", true) }}
+      {% endif %}
+      <div class="link{% if cut %} is-cut{% endif %}"></div>
+      {{ node(t.dst_name, "Hôte, ID 0" if t.dst_id == 0 else "ID " ~ t.dst_id, t.dst_id == 0) }}
+    </div>
+  </div>
+
+  <div class="hr-card card-pad">
+    {% if t.state == "COMPLETED" and t.sha256 %}
+    <div class="sha-head"><span class="is-done">{{ icon.status("check") }}</span><p class="h2">Empreinte SHA-256 confirmée par le destinataire</p></div>
+    <p class="sha">{{ t.sha256 }}</p>
+    {% elif t.sha256 %}
+    <div class="sha-head"><p class="h2">Empreinte SHA-256 annoncée par l'expéditeur, pas encore confirmée</p></div>
+    <p class="sha">{{ t.sha256 }}</p>
+    {% elif ts.finished %}
+    <p class="h2">Aucune empreinte : l'envoi ne s'est pas terminé</p>
+    {% else %}
+    <p class="h2">L'empreinte SHA-256 arrivera à la fin de l'envoi</p>
+    {% endif %}
+  </div>
+
+  <div class="hr-card card-pad">
+    <div class="metrics">
+      <div class="metric"><p class="muted small">Blocs confirmés</p><p class="value">{{ t.blocks_done }} / {{ t.blocks_total }}</p></div>
+      <div class="metric"><p class="muted small">Paquets relayés</p><p class="value">{{ t.packets }}</p></div>
+      <div class="metric"><p class="muted small">Doublons vus par l'hôte</p><p class="value">{{ t.retries }}</p></div>
+      <div class="metric"><p class="muted small">Débit moyen</p><p class="value">{{ d.throughput(t) or "inconnu" }}</p></div>
+    </div>
+  </div>
+  <p class="muted">Compteurs observés par le téléphone hôte. Identifiant du transfert : <span class="mono">{{ d.transfer_hex(t) }}</span></p>
+</main>
+{% endblock %}
