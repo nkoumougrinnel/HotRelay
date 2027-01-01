@@ -123,7 +123,7 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
             tvTitle.setText(R.string.session_title_host);
             tvSubtitle.setText(getString(R.string.session_subtitle_host, devicesText));
             tvAddressLabel.setText(R.string.address_to_give);
-            String ip = s.getHotspotIp();
+            String ip = s.getShareIp();
             tvHostIp.setText(ip != null ? ip : getString(R.string.host_ip_unknown));
             tvHostIp.setVisibility(View.VISIBLE);
             tvHostPort.setText(getString(R.string.udp_port_label, Hrp.PORT));
@@ -143,6 +143,7 @@ public class SessionFragment extends Fragment implements SessionManager.Listener
 
         List<Participant> others = s.getOthers();
         devices.setDevices(others);
+        tvNoDevices.setText(host && s.isHostOnWifi() ? R.string.waiting_devices_wifi : R.string.waiting_devices);
         tvNoDevices.setVisibility(others.isEmpty() ? View.VISIBLE : View.GONE);
         showTransfers();
     }

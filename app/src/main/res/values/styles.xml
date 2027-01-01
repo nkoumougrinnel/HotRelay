@@ -65,6 +65,20 @@
         <item name="android:focusable">true</item>
     </style>
 
+    <!-- Lien : action secondaire en texte orange, zone de toucher de 48dp -->
+    <style name="HotRelay.Link" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textAppearance">@style/TextAppearance.HotRelay.Strong</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <!-- Danger : ce qui coupe la session (contour rouge, confirmation) -->
     <style name="HotRelay.Button.Danger">
         <item name="android:background">@drawable/bg_button_danger</item>

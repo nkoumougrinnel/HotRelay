@@ -61,7 +61,7 @@ public final class SessionManager {
 
     private static final String PREFS = "hotrelay";
     private static final String KEY_NAME = "device_name";
-    /** Hôte : vérification que le hotspot est toujours activé. */
+    /** Hôte : vérification que le réseau de la session (hotspot ou Wi-Fi) est toujours là. */
     private static final long HOTSPOT_CHECK_MS = 3000;
 
     private static SessionManager instance;
@@ -83,6 +83,8 @@ public final class SessionManager {
     private int myId = -1;
     private String hostName = "";
     private InetAddress hostIp;
+    /** Hôte : true si la session a été créée sur un Wi-Fi ordinaire plutôt que sur le hotspot. */
+    private boolean hostOnWifi;
 
     /** Moteur de transfert de la session en cours (créé dès qu'on connaît son ID). */
     private volatile TransferEngine engine;
@@ -128,8 +130,20 @@ public final class SessionManager {
     // Hôte
     // ------------------------------------------------------------------
 
-    /** Ouvre la session hôte sur le port 50000. Sans effet si elle est déjà ouverte. */
+    /** Ouvre la session hôte sur le hotspot, port 50000. Sans effet si elle est déjà ouverte. */
     public void startHost() throws SocketException {
+        startHost(false);
+    }
+
+    /**
+     * Ouvre la session hôte sur le Wi-Fi auquel ce téléphone est connecté (box, routeur).
+     * Les autres téléphones du même Wi-Fi la rejoignent en tapant l'adresse affichée.
+     */
+    public void startHostOnWifi() throws SocketException {
+        startHost(true);
+    }
+
+    private void startHost(boolean onWifi) throws SocketException {
         if (role == Role.HOST) return;
         if (role != Role.NONE) throw new IllegalStateException("une session client est en cours");
         HostSession h = new HostSession(getDeviceName(), new HostSession.Listener() {
@@ -147,8 +161,9 @@ public final class SessionManager {
         status = Status.CONNECTED;
         myId = Hrp.HOST_ID;
         hostName = getDeviceName();
+        hostOnWifi = onWifi;
         SessionService.start(app);
-        main.postDelayed(hotspotWatch, HOTSPOT_CHECK_MS);
+        main.postDelayed(networkWatch, HOTSPOT_CHECK_MS);
         notifyChanged();
     }
 
@@ -169,22 +184,25 @@ public final class SessionManager {
         notifyChanged();
     }
 
-    /** Hôte : si le point d'accès est coupé, la session s'arrête (EXIT à tous). */
-    private final Runnable hotspotWatch = new Runnable() {
+    /** Hôte : si le point d'accès (ou le Wi-Fi) est coupé, la session s'arrête (EXIT à tous). */
+    private final Runnable networkWatch = new Runnable() {
         @Override
         public void run() {
             if (role != Role.HOST) return;
-            if (NetworkUtils.getHotspotIp(app) == null) {
-                endSession(app.getString(R.string.hotspot_off_reason));
+            if (getShareIp() == null) {
+                endSession(app.getString(hostOnWifi ? R.string.wifi_off_reason : R.string.hotspot_off_reason));
                 return;
             }
             main.postDelayed(this, HOTSPOT_CHECK_MS);
         }
     };
 
-    /** IP à afficher aux invités (interface du hotspot), ou {@code null}. */
-    public String getHotspotIp() {
-        InetAddress a = NetworkUtils.getHotspotIp(app);
+    /** Hôte : true si la session tourne sur un Wi-Fi ordinaire (les invités tapent l'adresse). */
+    public boolean isHostOnWifi() { return hostOnWifi; }
+
+    /** IP à donner aux invités : celle du hotspot, ou celle du Wi-Fi si la session y a été créée. */
+    public String getShareIp() {
+        InetAddress a = hostOnWifi ? NetworkUtils.getWifiIp(app) : NetworkUtils.getHotspotIp(app);
         return a == null ? null : a.getHostAddress();
     }
 
@@ -360,7 +378,7 @@ public final class SessionManager {
     /** Arrête la session en cours (hôte : EXIT ×3 ; client : BYE). */
     public void stop() {
         stopEngine("session fermée");
-        main.removeCallbacks(hotspotWatch);
+        main.removeCallbacks(networkWatch);
         if (host != null) host.stop();
         if (client != null) client.leave();
         reset();
@@ -382,6 +400,7 @@ public final class SessionManager {
         myId = -1;
         hostName = "";
         hostIp = null;
+        hostOnWifi = false;
         notifyChanged();
     }
 
@@ -409,10 +428,10 @@ public final class SessionManager {
 
     public String getHostName() { return hostName; }
 
-    /** IP de l'hôte vue par ce téléphone (client), ou celle du hotspot (hôte). */
+    /** IP de l'hôte vue par ce téléphone (client), ou celle à donner aux invités (hôte). */
     public String getHostAddress() {
         if (role == Role.CLIENT && hostIp != null) return hostIp.getHostAddress();
-        if (role == Role.HOST) return getHotspotIp();
+        if (role == Role.HOST) return getShareIp();
         return null;
     }
 
